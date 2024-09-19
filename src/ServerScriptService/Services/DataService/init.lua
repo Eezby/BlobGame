@@ -12,7 +12,6 @@ local ValueCache = require(Utility:WaitForChild("ValueCache"))
 local SharedFunctions = require(Utility:WaitForChild("SharedFunctions"))
 
 local Data = ReplicatedStorage:WaitForChild("Data")
-local ItemData = require(Data:WaitForChild("ItemData"))
 
 local ProfileService = require(script.ProfileService)
 local ProfileTemplate = require(script.ProfileTemplate)
@@ -189,17 +188,6 @@ function DataService._LoadPlayer(player: Player): (boolean, table, boolean?)
     local isFirstTimeUser = profile.Data.IsFirstTimeUser
     if isFirstTimeUser then
         _silent("✨First time user detected for", player.Name)
-        -- Give the player their first sword
-        local addedSwordSuccessfully, newSword = DataService.AddItem(player, "Sword", "Linked Sword")
-        if not addedSwordSuccessfully then
-            _warn(newSword)
-            player:Kick("Error loading data, please try joining the game again.")
-            return false
-        end
-
-        local swordItemData = ItemData.GetItemFromId(newSword.id)
-        profile.Data.Equipped.Sword = swordItemData.name
-
         profile.Data.IsFirstTimeUser = false
     end
 

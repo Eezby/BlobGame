@@ -8,15 +8,14 @@ local Signal = require(Packages:WaitForChild("Signal"))
 local Promise = require(Packages:WaitForChild("Promise"))
 
 -- References
-local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 local FrameworkRemote = nil
 
 if RunService:IsServer() then
     FrameworkRemote = Instance.new("RemoteEvent")
     FrameworkRemote.Name = "FrameworkRemote"
-    FrameworkRemote.Parent = Remotes
+    FrameworkRemote.Parent = script
 else
-    FrameworkRemote = Remotes:WaitForChild("FrameworkRemote")
+    FrameworkRemote = script:WaitForChild("FrameworkRemote")
 end
 
 -- Constants

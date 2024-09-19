@@ -7,6 +7,7 @@ local RepModules = ReplicatedStorage:WaitForChild("Modules")
 local LocalPlayer = Players.LocalPlayer
 local PlayerScripts = LocalPlayer:WaitForChild("PlayerScripts")
 local Ui = PlayerScripts:WaitForChild("Ui")
+local PlayerModules = PlayerScripts:WaitForChild("Modules")
 
 local Framework = require(ReplicatedStorage:WaitForChild("Framework"))
 
@@ -31,6 +32,7 @@ end
 local clientModules = {}
 recursivelyGetModules(Utility, clientModules)
 recursivelyGetModules(RepModules, clientModules)
+recursivelyGetModules(PlayerModules, clientModules)
 
 Framework.Load(clientModules)
 Framework.SetClientLoaded("Loaded")
