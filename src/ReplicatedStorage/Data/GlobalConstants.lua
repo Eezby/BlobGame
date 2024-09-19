@@ -1,0 +1,4 @@
+local GlobalConstants = {
+}
+
+return GlobalConstants

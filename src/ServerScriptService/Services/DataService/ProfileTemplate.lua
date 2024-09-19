@@ -1,0 +1,19 @@
+local HttpService = game:GetService("HttpService")
+
+local ProfileTemplate = {}
+
+function ProfileTemplate.Get()
+    return {
+        IsFirstTimeUser = true,
+        Currencies = {
+            Diamonds = 0,
+        },
+        Stats = {
+            Kills = 0,
+            Deaths = 0,
+        },
+        PurchaseHistory = {}
+    }
+end
+
+return ProfileTemplate

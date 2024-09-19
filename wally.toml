@@ -1,0 +1,11 @@
+[package]
+name = "ethan/rng-game"
+version = "0.1.0"
+registry = "https://github.com/UpliftGames/wally-index"
+realm = "shared"
+
+[dependencies]
+Promise = "evaera/promise@4.0.0"
+Trove = "sleitnick/trove@1.4.0"
+Signal = "stravant/goodsignal@0.1.1"
+Warp = "imezx/warp@1.0.12"
