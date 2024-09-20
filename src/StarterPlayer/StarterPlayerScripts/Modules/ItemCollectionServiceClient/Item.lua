@@ -35,12 +35,13 @@ function Item.Initialize(itemCollectionServiceClient: ModuleScript)
     itemCollectionServiceClient.ItemCache = ItemCacheCluster:CreateCache("Item", Objects:WaitForChild("Item"), 100, workspace:WaitForChild("Items"))
 end
 
-function Item.new(data: Item)
+function Item.new(data: Item, spawnArea: string)
     local self = setmetatable({
         id = data.id,
         position = data.position,
         visual = nil,
         value = data.value,
+        spawnArea = spawnArea,
         trove = Trove.new(),
         color = Color3.fromRGB(
             math.random(0, 255),
@@ -83,7 +84,12 @@ function Item:Show()
     self._isVisible = true
 end
 
-function Item:Collect()
+function Item:Collect(externalPlayerCollected: boolean?)
+    if externalPlayerCollected then
+        self:Destroy()
+        return
+    end
+
     if self._collecting then return end
 
     self._collecting = true
@@ -93,12 +99,11 @@ function Item:Collect()
     if wasCollected then
         self:Destroy()
     else
+        warn(failureReason)
         self:Show()
     end
 
     self._collecting = false
-
-    print(wasCollected, failureReason)
 end
 
 function Item:Hide()

@@ -9,6 +9,7 @@ local ItemCollectionServiceClient = {}
 ItemCollectionServiceClient.Remote = nil
 ItemCollectionServiceClient.ActiveItems = {}
 ItemCollectionServiceClient.ItemCache = nil
+ItemCollectionServiceClient.Loaded = false
 
 function ItemCollectionServiceClient.FrameworkInit()
     ItemCollectionServiceClient.Remote = Warp.Client("ItemCollectionService")
@@ -18,11 +19,28 @@ function ItemCollectionServiceClient.FrameworkInit()
     ItemCollectionServiceClient.Remote:Connect(function(action: string, data: any)
         if action == "LoadItems" then
             for spawnArea, data in data.Items do
+                ItemCollectionServiceClient.ActiveItems[spawnArea] = {}
+
                 for _, item in data.Items do
-                    local item = Item.new(item)
-                    ItemCollectionServiceClient.ActiveItems[spawnArea] = item
+                    local item = Item.new(item, spawnArea)
+                    ItemCollectionServiceClient.ActiveItems[spawnArea][item.id] = item
                 end
             end
+
+            ItemCollectionServiceClient.Loaded = true
+        elseif action == "CreateItem" then
+            if not ItemCollectionServiceClient.Loaded then return end
+
+            local item = Item.new(data.Item, data.SpawnArea)
+            ItemCollectionServiceClient.ActiveItems[data.SpawnArea][item.id] = item
+        elseif action == "DestroyItem" then
+            if not ItemCollectionServiceClient.Loaded then return end
+
+            local item = ItemCollectionServiceClient.ActiveItems[data.SpawnArea][data.Id]
+            if not item then return end
+
+            item:Destroy()
+            ItemCollectionServiceClient.ActiveItems[data.SpawnArea][data.Id] = nil
         end
     end)
 end
@@ -32,9 +50,15 @@ function ItemCollectionServiceClient.FrameworkStart()
 end
 
 function ItemCollectionServiceClient.CollectItem(item: item.Item)
-    return ItemCollectionServiceClient.Remote:Invoke(30, "CollectItem", {
+    local wasCollected, failureReason = ItemCollectionServiceClient.Remote:Invoke(30, "CollectItem", {
         id = item.id
     })
+
+    if wasCollected then
+        ItemCollectionServiceClient.ActiveItems[item.spawnArea][item.id] = nil
+    end
+
+    return wasCollected, failureReason
 end
 
 return ItemCollectionServiceClient

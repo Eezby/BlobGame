@@ -71,6 +71,15 @@ function ItemCollectionService.CollectItem(player: Player, id: string)
 
         DataService.UpdateCurrency(player, "Diamonds", GlobalConstants.CurrencyPerItem)
 
+        for _,otherPlayer in Players:GetPlayers() do
+            if otherPlayer == player then continue end
+
+            ItemCollectionService.Remote:Fire(true, otherPlayer, "DestroyItem", {
+                Id = item.id,
+                SpawnArea = spawnArea
+            })
+        end
+
         return true
     end
 
@@ -105,6 +114,13 @@ function ItemCollectionService._PopulateServer()
             })
             ItemCollectionService.ActiveItems[spawnArea].Items[item.id] = item
             ItemCollectionService.ActiveItems[spawnArea].Count += 1
+
+            for _,player in Players:GetPlayers() do
+                ItemCollectionService.Remote:Fire(true, player, "CreateItem", {
+                    Item = item,
+                    SpawnArea = spawnArea
+                })
+            end
         end
     end
 end

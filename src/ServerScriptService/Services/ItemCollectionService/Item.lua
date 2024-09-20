@@ -1,4 +1,8 @@
 local HttpService = game:GetService("HttpService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Utility = ReplicatedStorage:WaitForChild("Utility")
+local ValueCache = require(Utility:WaitForChild("ValueCache"))
 
 export type Item = {
     id: string,
@@ -25,8 +29,12 @@ function Item:Collect(player: Player)
     local character = player.Character
     if not character then return false, "No character" end
 
-    local distanceFromItem = (character:GetPivot().Position * Vector3.new(1, 0, 1) - self.position * Vector3.new(1, 0, 1)).Magnitude
-    if distanceFromItem > 5 then return false, "Too far away" end
+    local playerValue = ValueCache.GetPlayerValue(player, "Value") or 5
+
+    local characterPosition = character.HumanoidRootPart.Position
+    local distanceFromItem = (characterPosition - self.position).Magnitude
+
+    if distanceFromItem > playerValue / 2 + 5 then return false, "Too far away" end
 
     self._collected = true
     return true

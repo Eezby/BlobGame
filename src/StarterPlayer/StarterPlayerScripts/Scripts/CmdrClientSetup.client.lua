@@ -8,5 +8,3 @@ local Cmdr = require(ReplicatedStorage:WaitForChild("CmdrClient"))
 --if CmdrPermissions.canRunCommandOn(Players.LocalPlayer, Players.LocalPlayer) then
     Cmdr:SetActivationKeys({ Enum.KeyCode.F2, Enum.KeyCode.Quote })
 --end
-
-print'run'

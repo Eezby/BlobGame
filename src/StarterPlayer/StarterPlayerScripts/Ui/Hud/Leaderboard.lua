@@ -45,6 +45,8 @@ function Leaderboard.Update()
             ui = Leaderboard._AddPlayer(player)
         end
 
+        if not ui then continue end
+
         local existingValue = ui.Container.ValueLabel.Text
         local newValue = ValueCache.GetPlayerValue(player, "Value")
 

@@ -2,6 +2,9 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
+local Data = ReplicatedStorage:WaitForChild("Data")
+local GlobalConstants = require(Data:WaitForChild("GlobalConstants"))
+
 local Utility = ReplicatedStorage:WaitForChild("Utility")
 local ValueCache = require(Utility:WaitForChild("ValueCache"))
 
@@ -15,6 +18,7 @@ local OnJoin = {}
 local function _warn(...)
     warn("[OnJoin]", ..., debug.traceback())
 end
+
 
 local function setupReplicatedValues(player: Player)
     local gotDiamondsSuccess, diamonds = DataService.GetData(player, "Currencies", "Diamonds")
@@ -38,7 +42,7 @@ local function setupReplicatedValues(player: Player)
 
     ValueCache.SetPlayerValue(player, "Deaths", deaths)
 
-    ValueCache.SetPlayerValue(player, "Value", 0, Players:GetPlayers())
+    ValueCache.SetPlayerValue(player, "Value", GlobalConstants.StartValue, Players:GetPlayers())
     ValueCache.SyncPlayerValues(player)
 end
 
@@ -56,12 +60,9 @@ function OnJoin._PlayerAdded(player: Player)
     if not wasSuccessful then return end
 
     setupReplicatedValues(player)
-
-    if player.Character ~= nil then
-        task.spawn(CharacterEvents._Added, player.Character)
-    end
-
-    player.CharacterAdded:Connect(CharacterEvents._Added)
+    
+    CharacterEvents.CreateCharacter(player)
+    CharacterEvents._Added(player.Character)
 end
 
 function OnJoin._PlayerRemoving(player: Player)

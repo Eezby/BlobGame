@@ -141,6 +141,8 @@ end
 
 function ValueCache.SyncPlayerValues(player: Player)
     for _,otherPlayer in ValueCache.AllPlayersExclude({player}) do
+        if not ValueCache.Data[otherPlayer] then continue end
+        
         for key,value in ValueCache.Data[otherPlayer] do
             ValueCache.ReplicateValue(player, otherPlayer, key, value)
         end
