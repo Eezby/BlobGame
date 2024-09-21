@@ -17,81 +17,47 @@ export type ProductData = {
 local ProductData = {}
 ProductData.Categories = {
     InGame = {
-        Boosts = {
-            Luck = {
-                {
-                    Name = "Luck Boost 1",
-                    DisplayName = "Luck Boost I",
-                    Description = "Boost your luck by 10%",
-                    Rarity = "Rare",
-                    Currency = "Gold",
-                    Value = 0.1,
-                    Price = 100,
-                    Image = "rbxassetid://7059134236"
-                },
-
-                {
-                    Name = "Luck Boost 2",
-                    DisplayName = "Luck Boost II",
-                    Description = "Boost your luck by 20%",
-                    Rarity = "Epic",
-                    Currency = "Gold",
-                    Value = 0.2,
-                    Price = 200,
-                    Image = "rbxassetid://7059134236"
-                },
-
-                {
-                    Name = "Luck Boost 3",
-                    DisplayName = "Luck Boost III",
-                    Description = "Boost your luck by 30%",
-                    Rarity = "Legendary",
-                    Currency = "Gold",
-                    Value = 0.3,
-                    Price = 300,
-                    Image = "rbxassetid://7059134236"
-                },
-            },
-
-            Speed = {
-                {
-                    Name = "Speed Boost 1",
-                    DisplayName = "Speed Boost I",
-                    Description = "Boost your speed by 10%",
-                    Rarity = "Rare",
-                    Currency = "Gold",
-                    Value = 0.1,
-                    Price = 100,
-                    Image = "rbxassetid://17368152653"
-                },
-
-                {
-                    Name = "Speed Boost 2",
-                    DisplayName = "Speed Boost II",
-                    Description = "Boost your speed by 20%",
-                    Rarity = "Epic",
-                    Currency = "Gold",
-                    Value = 0.2,
-                    Price = 200,
-                    Image = "rbxassetid://17368152653"
-                },
-
-                {
-                    Name = "Speed Boost 3",
-                    DisplayName = "Speed Boost III",
-                    Description = "Boost your speed by 30%",
-                    Rarity = "Legendary",
-                    Currency = "Gold",
-                    Value = 0.3,
-                    Price = 300,
-                    Image = "rbxassetid://17368152653"
-                },
-            }
-        }
     },
     GamePasses = {},
     DevProducts = {
-        Gold = {
+        ValuePurchases = {
+            SmallValue = {
+                Name = "SmallValue",
+                Id = 1936715406,
+                Value = 5000
+            },
+            MediumValue = {
+                Name = "MediumValue",
+                Id = 1936715460,
+                Value = 50000
+            },
+            LargeValue = {
+                Name = "LargeValue",
+                Id = 1936715518,
+                Value = 500000
+
+            },
+        },
+        DoubleValue = {
+            Name = "DoubleValue",
+            Id = 1936715296,
+            Value = 2
+
+        },
+        DoubleSpeed = {
+            Name = "DoubleSpeed",
+            Id = 1936715191,
+            Value = 2
+        },
+
+        KillAll = {
+            Name = "KillAll",
+            Id = 1936715252
+        },
+
+
+        Diamonds = {
+
             
         }
     }

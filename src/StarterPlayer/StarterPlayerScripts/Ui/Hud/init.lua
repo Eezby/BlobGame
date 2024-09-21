@@ -2,7 +2,11 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 
+local ReplicatedModules = ReplicatedStorage:WaitForChild("Modules")
+local TransactionHandler = require(ReplicatedModules:WaitForChild("TransactionHandler"))
+
 local Packages = ReplicatedStorage:WaitForChild("Packages")
+
 local Warp = require(Packages:WaitForChild("Warp"))
 
 local Utility = ReplicatedStorage:WaitForChild("Utility")
@@ -20,6 +24,7 @@ local Hud = {}
 Hud.Ui = nil
 Hud.PlayerValueTween = nil
 Hud.CurrencyTween = nil
+Hud.PurchaseLock = false
 
 local function updatePlayerValue(value: number)
     local playerValue = Hud.Ui.Left.PlayerValue
@@ -46,7 +51,6 @@ local function updateCurrency(value: number)
 end
 
 function Hud.FrameworkInit()
-   
 end
 
 function Hud.FrameworkStart()
@@ -56,7 +60,63 @@ function Hud.FrameworkStart()
         local playerValue = left:WaitForChild("PlayerValue")
         local currency = left:WaitForChild("Currency")
     local right = Hud.Ui:WaitForChild("Right")
+        local largeValue = right:WaitForChild("LargeValue")
+        local mediumValue = right:WaitForChild("MediumValue")
+        local smallValue = right:WaitForChild("SmallValue")
     local bottom = Hud.Ui:WaitForChild("Bottom")
+        local doubleValue = bottom:WaitForChild("2xValue")
+        local doubleSpeed = bottom:WaitForChild("2xSpeed")
+        local killAll = bottom:WaitForChild("KillAll")
+
+    smallValue.Activated:Connect(function()
+        if Hud.PurchaseLock then return end
+
+        Hud.PurchaseLock = true
+        TransactionHandler.Purchase(LocalPlayer, LocalPlayer, "SmallValue")
+        Hud.PurchaseLock = false
+    end)
+
+    mediumValue.Activated:Connect(function()
+        if Hud.PurchaseLock then return end
+
+        Hud.PurchaseLock = true
+        TransactionHandler.Purchase(LocalPlayer, LocalPlayer, "MediumValue")
+        Hud.PurchaseLock = false
+    end)
+
+    largeValue.Activated:Connect(function()
+        if Hud.PurchaseLock then return end
+
+        Hud.PurchaseLock = true
+        TransactionHandler.Purchase(LocalPlayer, LocalPlayer, "LargeValue")
+        Hud.PurchaseLock = false
+    end)
+
+    doubleValue.Activated:Connect(function()
+        if Hud.PurchaseLock then return end
+
+        Hud.PurchaseLock = true
+        TransactionHandler.Purchase(LocalPlayer, LocalPlayer, "DoubleValue")
+        Hud.PurchaseLock = false
+    end)
+
+    doubleSpeed.Activated:Connect(function()
+        if Hud.PurchaseLock then return end
+
+        Hud.PurchaseLock = true
+        TransactionHandler.Purchase(LocalPlayer, LocalPlayer, "DoubleSpeed")
+        Hud.PurchaseLock = false
+    end)
+
+
+    killAll.Activated:Connect(function()
+        if Hud.PurchaseLock then return end
+
+        Hud.PurchaseLock = true
+        TransactionHandler.Purchase(LocalPlayer, LocalPlayer, "KillAll")
+        Hud.PurchaseLock = false
+    end)
+
 
     playerValue.TweenValue:GetPropertyChangedSignal("Value"):Connect(function()
         playerValue.Frame.Label.Text = SharedFunctions.Abbreviate(playerValue.TweenValue.Value)

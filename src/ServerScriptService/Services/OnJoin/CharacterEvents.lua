@@ -1,6 +1,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
+local StarterPlayer = game:GetService("StarterPlayer")
 
 local Assets = ReplicatedStorage:WaitForChild("Assets")
 local Ui = Assets:WaitForChild("Ui")
@@ -24,8 +25,14 @@ local function _warn(...)
 end
 
 local function resizePlayer(player: Player, character: Model, value: number)
-    local growthNumber = GlobalConstants.StartValue + (GlobalConstants.GrowthRate * value) / (1 + GlobalConstants.GrowthTaper * value)
+    local taperValue = math.min(1 + GlobalConstants.GrowthTaper * value, 50)
+    local growthNumber = GlobalConstants.StartValue + (GlobalConstants.GrowthRate * value) / taperValue
+
     character.Ball.Size = Vector3.new(growthNumber, growthNumber, growthNumber)
+    character.Ball.NameplateAttachment.Position = Vector3.new(0, growthNumber / 2, 0)
+
+    local addedZoom = if growthNumber <= 100 then 0 else growthNumber - 100
+    player.CameraMaxZoomDistance = StarterPlayer.CameraMaxZoomDistance + addedZoom
 end
 
 function CharacterEvents.CreateCharacter(player: Player)
@@ -39,10 +46,25 @@ function CharacterEvents.CreateCharacter(player: Player)
     character.Parent = workspace
     character.Name = player.Name
 
+    character.Humanoid.WalkSpeed = GlobalConstants.StartSpeed
     character.Ball.NameplateAttachment.Nameplate.Frame.PlayerData.PlayerName.Text = player.DisplayName
+    player.CameraMaxZoomDistance = StarterPlayer.CameraMaxZoomDistance
 
     player.Character = character
 end
+
+function CharacterEvents.KillPlayer(player: Player)
+    local character = player.Character
+    if not character then return end
+
+    character:Destroy()
+
+    task.wait(Players.RespawnTime)
+
+    CharacterEvents.CreateCharacter(player)
+    CharacterEvents._Added(player.Character)
+end
+
 
 function CharacterEvents._Added(character: Model)
     local player = Players:GetPlayerFromCharacter(character)

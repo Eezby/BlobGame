@@ -26,8 +26,9 @@ function TransactionService.FrameworkInit()
     --MarketplaceService.PromptGamePassPurchaseFinished:Connect(Receipt.GamepassPurchased)
     MarketplaceService.ProcessReceipt = TransactionService._ProcessDevProductReceipt
 
-    MarketplaceService.PromptProductPurchaseFinished:Connect(function(player, productId, wasPurchased)
+    MarketplaceService.PromptProductPurchaseFinished:Connect(function(userId, productId, wasPurchased)
         if not wasPurchased then
+            local player = Players:GetPlayerByUserId(userId)
             TransactionService._RemoveActivePurchase(player, productId, false)
         end
     end)
@@ -39,7 +40,7 @@ function TransactionService.FrameworkInit()
     end)
 end
 
-function TransactionService.PromptPurchase(player: Player, recipient: Player, productName: string, purchaseData: any?)
+function TransactionService.PromptPurchase(player: Player, recipient: Player, productId: number, purchaseData: any?)
     if not recipient then
         recipient = player
     end
@@ -52,15 +53,14 @@ function TransactionService.PromptPurchase(player: Player, recipient: Player, pr
         return false, "Recipient is not in the game"
     end
 
-    local purchaseModule = TransactionService.GetPurchaseModuleByName(productName)
+    local purchaseModule = TransactionService.GetPurchaseModuleById(productId)
     if not purchaseModule then
-        return false, "Invalid product name: " .. productName
+        return false, "Invalid product ID: " .. productId
     end
 
     local productType = purchaseModule.ProductType
-    local productId = purchaseModule.ProductData[productName].id
 
-    if productType == "DevProduct" then
+    if productType == "DevProducts" then
         MarketplaceService:PromptProductPurchase(player, productId, purchaseData)
     elseif productType == "GamePass" then
         MarketplaceService:PromptGamePassPurchase(player, productId)

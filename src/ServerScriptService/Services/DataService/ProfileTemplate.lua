@@ -11,6 +11,7 @@ function ProfileTemplate.Get()
         Stats = {
             Kills = 0,
             Deaths = 0,
+            Streak = 0,
         },
         PurchaseHistory = {}
     }
