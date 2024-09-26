@@ -32,7 +32,7 @@ function PvPService.KillPlayer(player: Player, killer: Player)
     ValueCache.SetPlayerValue(killer, "Value", killerValue + playerValue, Players:GetPlayers())
     ValueCache.SetPlayerValue(player, "Value", 0, Players:GetPlayers())
 
-    CharacterEvents.KillPlayer(player)
+    CharacterEvents.KillEntity(player)
 
     for _,messagePlayer in Players:GetPlayers() do
         ChatService.SendMessage(messagePlayer, `{killer.DisplayName} ({killerValue}) ate {player.DisplayName} ({playerValue})`)

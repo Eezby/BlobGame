@@ -21,10 +21,26 @@ local Ui = PlayerScripts:WaitForChild("Ui")
 local Leaderboard = require(script:WaitForChild("Leaderboard"))
 
 local Hud = {}
+Hud.AutoFarmServiceRemote = nil
 Hud.Ui = nil
 Hud.PlayerValueTween = nil
 Hud.CurrencyTween = nil
 Hud.PurchaseLock = false
+Hud.AutoFarmState = false
+
+local function toggleAutoFarm()
+    local setSuccess, serverState = Hud.AutoFarmServiceRemote:Invoke(30, "Toggle", {
+        State = not Hud.AutoFarmState
+    })
+
+    Hud.AutoFarmState = serverState
+
+    if Hud.AutoFarmState then
+        Hud.Ui.Right.AutoFarm.Label.Text = "Auto Farm ON"
+    else
+        Hud.Ui.Right.AutoFarm.Label.Text = "Auto Farm OFF"
+    end
+end
 
 local function updatePlayerValue(value: number)
     local playerValue = Hud.Ui.Left.PlayerValue
@@ -51,6 +67,7 @@ local function updateCurrency(value: number)
 end
 
 function Hud.FrameworkInit()
+    Hud.AutoFarmServiceRemote = Warp.Client("AutoFarmService")
 end
 
 function Hud.FrameworkStart()
@@ -63,6 +80,7 @@ function Hud.FrameworkStart()
         local largeValue = right:WaitForChild("LargeValue")
         local mediumValue = right:WaitForChild("MediumValue")
         local smallValue = right:WaitForChild("SmallValue")
+        local autoFarm = right:WaitForChild("AutoFarm")
     local bottom = Hud.Ui:WaitForChild("Bottom")
         local doubleValue = bottom:WaitForChild("2xValue")
         local doubleSpeed = bottom:WaitForChild("2xSpeed")
@@ -91,6 +109,8 @@ function Hud.FrameworkStart()
         TransactionHandler.Purchase(LocalPlayer, LocalPlayer, "LargeValue")
         Hud.PurchaseLock = false
     end)
+
+    autoFarm.Activated:Connect(toggleAutoFarm)
 
     doubleValue.Activated:Connect(function()
         if Hud.PurchaseLock then return end

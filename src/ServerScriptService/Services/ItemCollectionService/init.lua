@@ -13,6 +13,7 @@ local Warp = require(Packages:WaitForChild("Warp"))
 
 local Services = ServerScriptService:WaitForChild("Services")
 local DataService = require(Services:WaitForChild("DataService"))
+local BotServiceTypes = require(Services:WaitForChild("BotService").Types)
 
 local SPAWN_AREAS = {
     Base = {
@@ -29,6 +30,23 @@ ItemCollectionService.Remote = nil
 ItemCollectionService.ActiveItems = {}
 ItemCollectionService.Random = Random.new()
 ItemCollectionService.CurrentId = 0
+ItemCollectionService.BotService = nil
+
+local function packageActiveItems()
+    local items = {}
+
+    for spawnArea, data in ItemCollectionService.ActiveItems do
+        items[spawnArea] = {
+            Items = {}
+        }
+
+        for _, item in data.Items do
+            items[spawnArea].Items[item.id] = item:Package()
+        end
+    end
+
+    return items
+end
 
 function ItemCollectionService.FrameworkInit()
     ItemCollectionService.Remote = Warp.Server("ItemCollectionService")
@@ -43,6 +61,8 @@ function ItemCollectionService.FrameworkInit()
 end
 
 function ItemCollectionService.FrameworkStart()
+    ItemCollectionService.BotService = require(Services:WaitForChild("BotService"))
+
     for spawnArea, _ in SPAWN_AREAS do
         ItemCollectionService.ActiveItems[spawnArea] = {
             Items = {},
@@ -53,10 +73,10 @@ function ItemCollectionService.FrameworkStart()
     ItemCollectionService._PopulateServer()
 end
 
-function ItemCollectionService.CollectItem(player: Player, id: string)
+function ItemCollectionService.CollectItem(entity: Player | BotServiceTypes.Bot, id: string)
     local item, spawnArea = ItemCollectionService.GetItemFromId(id)
     if item then
-        local wasCollected, failureReason = item:Collect(player)
+        local wasCollected, failureReason = item:Collect(entity)
         if not wasCollected then
             return false, failureReason
         end
@@ -66,19 +86,21 @@ function ItemCollectionService.CollectItem(player: Player, id: string)
 
         task.spawn(ItemCollectionService._PopulateServer)
 
-        local currentValue = ValueCache.GetPlayerValue(player, "Value")
-        ValueCache.SetPlayerValue(player, "Value", currentValue + item.value, Players:GetPlayers())
+        local currentValue = ValueCache.GetPlayerValue(entity, "Value") or 0
+        ValueCache.SetPlayerValue(entity, "Value", currentValue + item.value, Players:GetPlayers())
 
-        DataService.UpdateCurrency(player, "Diamonds", GlobalConstants.CurrencyPerItem)
+        DataService.UpdateCurrency(entity, "Diamonds", GlobalConstants.CurrencyPerItem)
 
         for _,otherPlayer in Players:GetPlayers() do
-            if otherPlayer == player then continue end
+            if otherPlayer == entity then continue end
 
             ItemCollectionService.Remote:Fire(true, otherPlayer, "DestroyItem", {
                 Id = item.id,
                 SpawnArea = spawnArea
             })
         end
+
+        item.collectedEvent:DisconnectAll()
 
         return true
     end
@@ -98,8 +120,27 @@ end
 
 function ItemCollectionService.ShowItems(player: Player)
     ItemCollectionService.Remote:Fire(true, player, "LoadItems", {
-        Items = ItemCollectionService.ActiveItems
+        Items = packageActiveItems()
     })
+end
+
+function ItemCollectionService.GetClosestItem(position: Vector3)
+    local closestItem = nil
+    local closestDistance = math.huge
+
+    for _, data in ItemCollectionService.ActiveItems do
+        for _, item in data.Items do
+            if item._collected then continue end
+
+            local distance = (item.position - position).Magnitude
+            if distance < closestDistance then
+                closestItem = item
+                closestDistance = distance
+            end
+        end
+    end
+
+    return closestItem
 end
 
 function ItemCollectionService._PopulateServer()
@@ -117,7 +158,7 @@ function ItemCollectionService._PopulateServer()
 
             for _,player in Players:GetPlayers() do
                 ItemCollectionService.Remote:Fire(true, player, "CreateItem", {
-                    Item = item,
+                    Item = item:Package(),
                     SpawnArea = spawnArea
                 })
             end

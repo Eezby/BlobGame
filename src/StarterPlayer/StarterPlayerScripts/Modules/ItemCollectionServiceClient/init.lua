@@ -18,10 +18,10 @@ function ItemCollectionServiceClient.FrameworkInit()
 
     ItemCollectionServiceClient.Remote:Connect(function(action: string, data: any)
         if action == "LoadItems" then
-            for spawnArea, data in data.Items do
+            for spawnArea, itemData in data.Items do
                 ItemCollectionServiceClient.ActiveItems[spawnArea] = {}
 
-                for _, item in data.Items do
+                for _, item in itemData.Items do
                     local item = Item.new(item, spawnArea)
                     ItemCollectionServiceClient.ActiveItems[spawnArea][item.id] = item
                 end

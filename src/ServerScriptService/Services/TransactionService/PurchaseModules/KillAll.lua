@@ -7,6 +7,7 @@ local ProductData = require(RepData.ProductData)
 
 local Services = ServerScriptService.Services
 local CharacterEvents = require(Services.OnJoin.CharacterEvents)
+local BotService = require(Services.BotService)
 
 local ValuePurchases = {}
 
@@ -16,7 +17,11 @@ ValuePurchases.ProductData = ProductData.Get(ValuePurchases.ProductType, "KillAl
 function ValuePurchases.Purchased(player: Player, recipient: Player, productName: string, purchaseData: any?)
     for _,player in Players:GetPlayers() do
         if player == recipient then continue end
-        CharacterEvents.KillPlayer(player)
+        CharacterEvents.KillEntity(player)
+    end
+
+    for _,bot in BotService.ActiveBots do
+        CharacterEvents.KillEntity(bot)
     end
 
     return true
