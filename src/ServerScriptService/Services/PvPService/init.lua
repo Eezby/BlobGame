@@ -9,6 +9,9 @@ local Services = ServerScriptService:WaitForChild("Services")
 local CharacterEvents = require(Services.OnJoin.CharacterEvents)
 local DataService = require(Services.DataService)
 
+local RepModules = ReplicatedStorage:WaitForChild("Modules")
+local ChatService = require(RepModules.ChatService)
+
 local PvPService = {}
 
 function PvPService.FrameworkStart()
@@ -30,7 +33,12 @@ function PvPService.KillPlayer(player: Player, killer: Player)
     ValueCache.SetPlayerValue(player, "Value", 0, Players:GetPlayers())
 
     CharacterEvents.KillPlayer(player)
+
+    for _,messagePlayer in Players:GetPlayers() do
+        ChatService.SendMessage(messagePlayer, `{killer.DisplayName} ({killerValue}) ate {player.DisplayName} ({playerValue})`)
+    end
 end
+
 
 function PvPService._CheckPlayers()
     for _,player in Players:GetPlayers() do
@@ -57,7 +65,7 @@ function PvPService._CheckPlayer(player: Player)
         local otherPlayerPosition = otherCharacter.HumanoidRootPart.Position * Vector3.new(1,0,1)
 
         -- If overlapping by 50% or more, kill smaller player
-        if (playerPosition - otherPlayerPosition).Magnitude <= (playerSize/2 + otherPlayerSize/2) then
+        if (playerPosition - otherPlayerPosition).Magnitude <= (playerSize + otherPlayerSize) then
             if playerSize > otherPlayerSize then
                 PvPService.KillPlayer(otherPlayer, player)
             else

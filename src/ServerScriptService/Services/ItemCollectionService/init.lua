@@ -16,7 +16,7 @@ local DataService = require(Services:WaitForChild("DataService"))
 
 local SPAWN_AREAS = {
     Base = {
-        MAX_ITEMS = 100,
+        MAX_ITEMS = 1000,
         MIN_VALUE = 1,
         MAX_VALUE = 10,
     }

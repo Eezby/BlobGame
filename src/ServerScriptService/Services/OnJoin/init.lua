@@ -41,8 +41,8 @@ local function setupReplicatedValues(player: Player)
     end
 
     ValueCache.SetPlayerValue(player, "Deaths", deaths)
-
     ValueCache.SetPlayerValue(player, "Value", GlobalConstants.StartValue, Players:GetPlayers())
+    
     ValueCache.SyncPlayerValues(player)
 end
 

@@ -47,7 +47,7 @@ ProductData.Categories = {
         DoubleSpeed = {
             Name = "DoubleSpeed",
             Id = 1936715191,
-            Value = 2
+            Value = 1
         },
 
         KillAll = {

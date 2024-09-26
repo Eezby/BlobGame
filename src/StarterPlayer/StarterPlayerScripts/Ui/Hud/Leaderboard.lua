@@ -48,7 +48,7 @@ function Leaderboard.Update()
         if not ui then continue end
 
         local existingValue = ui.Container.ValueLabel.Text
-        local newValue = ValueCache.GetPlayerValue(player, "Value")
+        local newValue = ValueCache.GetPlayerValue(player, "Value") or tonumber(existingValue)
 
         ui.Container.ValueLabel.Text = if newValue ~= nil then SharedFunctions.Abbreviate(newValue) else existingValue
 

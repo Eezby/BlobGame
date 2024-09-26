@@ -1,5 +1,6 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Players = game:GetService("Players")
+local SoundService = game:GetService("SoundService")
 
 local LocalPlayer = Players.LocalPlayer
 
@@ -8,10 +9,12 @@ local Trove = require(Packages:WaitForChild("Trove"))
 
 local Assets = ReplicatedStorage:WaitForChild("Assets")
 local Objects = Assets:WaitForChild("Objects")
+local Sounds = Assets:WaitForChild("Sounds")
 
 local Utility = ReplicatedStorage:WaitForChild("Utility")
 local ObjectCache = require(Utility:WaitForChild("ObjectCache"))
 local SharedFunctions = require(Utility:WaitForChild("SharedFunctions"))
+local AudioService = require(Utility:WaitForChild("AudioService"))
 
 export type Item = {
     id: number,
@@ -91,6 +94,10 @@ function Item:Collect(externalPlayerCollected: boolean?)
     end
 
     if self._collecting then return end
+
+    task.spawn(AudioService.Play, Sounds.Collect, SoundService.Sfx, nil, {
+        variance = 0.25
+    })
 
     self._collecting = true
     self:Hide()

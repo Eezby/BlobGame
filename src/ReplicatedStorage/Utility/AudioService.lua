@@ -1,7 +1,30 @@
-local AudioService = {}
+export type CustomProperties = {
+    variance: number?
+}
 
-function AudioService.Play(sound: Instance, parent: Instance)
+local AudioService = {}
+AudioService.Random = Random.new()
+
+local function applyCustomProperties(sound: Instance, customProperties: CustomProperties?)
+    if customProperties.variance then
+        sound.PlaybackSpeed = 1 + AudioService.Random:NextNumber(-customProperties.variance, customProperties.variance)
+    end
+end
+
+function AudioService.Play(sound: Instance, parent: Instance, audioProperties: table, customProperties: CustomProperties?)
     local soundClone = sound:Clone()
+
+    if audioProperties then
+        for property, value in audioProperties do
+            soundClone[property] = value
+        end
+    end
+
+    if customProperties then
+
+        applyCustomProperties(soundClone, customProperties)
+    end
+
     soundClone.Parent = parent
 
     soundClone.Ended:Once(function()
