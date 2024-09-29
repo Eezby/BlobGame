@@ -2,8 +2,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 
-local ReplicatedModules = ReplicatedStorage:WaitForChild("Modules")
-local TransactionHandler = require(ReplicatedModules:WaitForChild("TransactionHandler"))
+local RepModules = ReplicatedStorage:WaitForChild("Modules")
+local TransactionHandler = require(RepModules:WaitForChild("TransactionHandler"))
 
 local Packages = ReplicatedStorage:WaitForChild("Packages")
 
@@ -162,6 +162,22 @@ function Hud.FrameworkStart()
     end)
 
     Leaderboard.Initialize(Hud)
+end
+
+function Hud.Toggle()
+    if Hud.Ui.Enabled then
+        Hud.Close()
+    else
+        Hud.Open()
+    end
+end
+
+function Hud.Open()
+    Hud.Ui.Enabled = true
+end
+
+function Hud.Close()
+    Hud.Ui.Enabled = false
 end
 
 return Hud

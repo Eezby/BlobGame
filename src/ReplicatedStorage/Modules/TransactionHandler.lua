@@ -18,13 +18,11 @@ end
 
 function TransactionHandler.Purchase(player: Player, recipient: Player, productName: string, purchaseData: table?)
     local productData = ProductData.GetByProductName(productName)
-    return TransactionHandler.Remote:Invoke(30, "Purchase", {
+    return TransactionHandler.Remote:Invoke(20 * 60, "Purchase", {
         recipient = recipient,
         productId = productData.Id,
         purchaseData = purchaseData
     })
 end
-
-
 
 return TransactionHandler

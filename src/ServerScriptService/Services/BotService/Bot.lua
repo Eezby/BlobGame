@@ -2,7 +2,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local UserService = game:GetService("UserService")
 
 local Services = ServerScriptService:WaitForChild("Services")
-local CharacterEvents = require(Services.OnJoin.CharacterEvents)
+local CharacterEvents = require(Services.CharacterEvents)
 local AutoFarmService = require(Services.AutoFarmService)
 
 local Bot = {}

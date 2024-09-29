@@ -6,8 +6,9 @@ local Utility = ReplicatedStorage:WaitForChild("Utility")
 local ValueCache = require(Utility.ValueCache)
 
 local Services = ServerScriptService:WaitForChild("Services")
-local CharacterEvents = require(Services.OnJoin.CharacterEvents)
+local CharacterEvents = require(Services.CharacterEvents)
 local DataService = require(Services.DataService)
+local BotServiceTypes = require(Services.BotService.Types)
 
 local RepModules = ReplicatedStorage:WaitForChild("Modules")
 local ChatService = require(RepModules.ChatService)
@@ -22,20 +23,20 @@ function PvPService.FrameworkStart()
     end
 end
 
-function PvPService.KillPlayer(player: Player, killer: Player)
-    local playerValue = ValueCache.GetPlayerValue(player, "Value")
+function PvPService.KillPlayer(entity: Player | BotServiceTypes.Bot, killer: Player | BotServiceTypes.Bot)
+    local playerValue = ValueCache.GetPlayerValue(entity, "Value")
     local killerValue = ValueCache.GetPlayerValue(killer, "Value")
 
     DataService.AddKill(killer)
-    DataService.AddDeath(player)
+    DataService.AddDeath(entity)
 
     ValueCache.SetPlayerValue(killer, "Value", killerValue + playerValue, Players:GetPlayers())
-    ValueCache.SetPlayerValue(player, "Value", 0, Players:GetPlayers())
+    ValueCache.SetPlayerValue(entity, "Killer", killer)
 
-    CharacterEvents.KillEntity(player)
+    CharacterEvents.KillEntity(entity, killer)
 
     for _,messagePlayer in Players:GetPlayers() do
-        ChatService.SendMessage(messagePlayer, `{killer.DisplayName} ({killerValue}) ate {player.DisplayName} ({playerValue})`)
+        ChatService.SendMessage(messagePlayer, `{killer.DisplayName} ({killerValue}) ate {entity.DisplayName} ({playerValue})`)
     end
 end
 

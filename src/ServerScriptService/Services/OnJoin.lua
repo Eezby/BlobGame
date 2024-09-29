@@ -10,8 +10,7 @@ local ValueCache = require(Utility:WaitForChild("ValueCache"))
 
 local Services = ServerScriptService:WaitForChild("Services")
 local DataService = require(Services:WaitForChild("DataService"))
-
-local CharacterEvents = require(script.CharacterEvents)
+local CharacterEvents = require(Services.CharacterEvents)
 
 local OnJoin = {}
 

@@ -3,6 +3,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 local StarterPlayer = game:GetService("StarterPlayer")
 
+local Packages = ReplicatedStorage:WaitForChild("Packages")
+local Warp = require(Packages:WaitForChild("Warp"))
+
 local Assets = ReplicatedStorage:WaitForChild("Assets")
 local Ui = Assets:WaitForChild("Ui")
 local Assets = ReplicatedStorage:WaitForChild("Assets")
@@ -20,6 +23,9 @@ local DataService = require(Services:WaitForChild("DataService"))
 local BotServiceTypes = require(Services:WaitForChild("BotService").Types)
 
 local CharacterEvents = {}
+CharacterEvents.BotService = nil
+CharacterEvents.DeathScreenRemote = nil
+CharacterEvents.Remote = nil
 
 local function _warn(...)
     print("[CharacterEvents]", ..., debug.traceback())
@@ -49,19 +55,43 @@ local function resizePlayer(entity: Player | BotServiceTypes.Bot)
     local character = entity.Character
     if not character then return end
 
+    local value = ValueCache.GetPlayerValue(entity, "Value") or 0
     local growthNumber = getGrowthFactor(entity)
 
     character.Ball.Size = Vector3.new(growthNumber, growthNumber, growthNumber)
     character.Ball.NameplateAttachment.Position = Vector3.new(0, growthNumber / 2, 0)
     character.Ball.PlayerBillboard.Size = UDim2.fromScale(growthNumber / 1.5, growthNumber / 1.5)
+    character.Ball.NameplateAttachment.Nameplate.Frame.ValueLabel.Text = SharedFunctions.Abbreviate(value)
 
     local addedZoom = if growthNumber <= 100 then 0 else growthNumber - 100
     entity.CameraMaxZoomDistance = StarterPlayer.CameraMaxZoomDistance + addedZoom
 end
 
+function CharacterEvents.FrameworkInit()
+    print'init'
+    CharacterEvents.Remote = Warp.Server("CharacterEventsRemote")
+    CharacterEvents.DeathScreenRemote = Warp.Server("DeathScreenRemote")
+
+    CharacterEvents.Remote:Connect(function(player: Player, action: string, data: any)
+        if action == "Respawn" then
+            CharacterEvents.CreateCharacter(player)
+            CharacterEvents._Added(player.Character)
+        end
+    end)
+end
+
+function CharacterEvents.FrameworkStart()
+    print'fs'
+    CharacterEvents.BotService = require(Services:WaitForChild("BotService"))
+end
+
 function CharacterEvents.CreateCharacter(entity: Player | BotServiceTypes.Bot)
     local character = Objects.Character:Clone()
-    character:PivotTo(CFrame.new(0,5,0))
+    character:PivotTo(CFrame.new(
+        math.random(-5,5),
+        5,
+        math.random(-5,5)
+    ))
     character.Ball.Color = Color3.fromRGB(
         math.random(0, 255),
         math.random(0, 255),
@@ -80,33 +110,46 @@ function CharacterEvents.CreateCharacter(entity: Player | BotServiceTypes.Bot)
     entity.Character = character
 end
 
-function CharacterEvents.KillEntity(entity: Player | BotServiceTypes.Bot)
+function CharacterEvents.KillEntity(entity: Player | BotServiceTypes.Bot, killer: Player | BotServiceTypes.Bot)
     local character = entity.Character
     if not character then return end
+
+    local isPlayer = Players:GetPlayerFromCharacter(character) ~= nil
 
     character:Destroy()
     entity.Character = nil
 
-    ValueCache.SetPlayerValue(entity, "Value", 0, Players:GetPlayers())
-    ValueCache.SetPlayerValue(entity, "SpeedMultiplier", 0, Players:GetPlayers())
+    task.wait(0.5)
 
-    task.wait(Players.RespawnTime)
-
-    CharacterEvents.CreateCharacter(entity)
-    CharacterEvents._Added(entity.Character)
+    if isPlayer then
+        CharacterEvents.DeathScreenRemote:Fire(true, entity, "Show", {
+            killerDisplayName = killer.DisplayName,
+            value = ValueCache.GetPlayerValue(entity, "Value") or 0,
+            canRevenge = ValueCache.GetPlayerValue(entity, "Killer") ~= nil
+        })
+    end
 end
 
-function CharacterEvents._Added(character: Model)
-    local entity = Players:GetPlayerFromCharacter(character) or BotService.GetBotFromCharacter(character)
+function CharacterEvents._Added(character: Model, value: number?, speedMultiplier: number?, revives: number?)
+    local entity = Players:GetPlayerFromCharacter(character) or CharacterEvents.BotService.GetBotFromCharacter(character)
+    local isPlayer = Players:GetPlayerFromCharacter(character) ~= nil
 
     local humanoid = character:WaitForChild("Humanoid")
     humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+
+    ValueCache.SetPlayerValue(entity, "Value", value or 0, Players:GetPlayers())
+    ValueCache.SetPlayerValue(entity, "SpeedMultiplier", speedMultiplier or 0, Players:GetPlayers())
+    ValueCache.SetPlayerValue(entity, "Killer", nil)
+    ValueCache.SetPlayerValue(entity, "Revives", revives or 0, Players:GetPlayers())
+
+    if isPlayer then
+        CharacterEvents.DeathScreenRemote:Fire(true, entity, "Hide")
+    end
 
     local valueConnection = ValueCache.SetCallback("Value", function(callbackData: ValueCache.CallbackData)
         if callbackData.player ~= entity then return end
         resizePlayer(entity)
         adjustSpeed(entity)
-        character.Ball.NameplateAttachment.Nameplate.Frame.ValueLabel.Text = SharedFunctions.Abbreviate(callbackData.value)
     end)
 
     local speedMultiplierConnection = ValueCache.SetCallback("SpeedMultiplier", function(callbackData: ValueCache.CallbackData)

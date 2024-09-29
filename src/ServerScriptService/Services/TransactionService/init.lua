@@ -152,7 +152,7 @@ function TransactionService._RemoveActivePurchase(player: Player, productId: num
     end
 
     if TransactionService.ActivePurchases[activePurchaseId].transactionProcessEvent then
-        TransactionService.ActivePurchases[activePurchaseId].transactionProcessEvent:Fire(wasPurchased, failureReason or "Purchase was cancelled")
+        TransactionService.ActivePurchases[activePurchaseId].transactionProcessEvent:Fire(wasPurchased, if wasPurchased then nil else failureReason or "Purchase was cancelled")
     end
 
     TransactionService.ActivePurchases[activePurchaseId] = nil

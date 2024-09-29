@@ -55,6 +55,25 @@ ProductData.Categories = {
             Id = 1936715252
         },
 
+        Revenge = {
+            Name = "Revenge",
+            Id = 1944521101
+        },
+
+        Revive1 = {
+            Name = "Revive1",
+            Id = 1944521211
+        },
+
+        Revive2 = {
+            Name = "Revive2",
+            Id = 1944521289
+        },
+
+        Revive3 = {
+            Name = "Revive3",
+            Id = 1944521359
+        },
 
         Diamonds = {
 
