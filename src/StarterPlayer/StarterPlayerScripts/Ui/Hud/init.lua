@@ -17,6 +17,7 @@ local LocalPlayer = Players.LocalPlayer
 local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
 local PlayerScripts = LocalPlayer:WaitForChild("PlayerScripts")
 local Ui = PlayerScripts:WaitForChild("Ui")
+local Shop = require(Ui:WaitForChild("Shop"))
 
 local Leaderboard = require(script:WaitForChild("Leaderboard"))
 
@@ -76,6 +77,8 @@ function Hud.FrameworkStart()
     local left = Hud.Ui:WaitForChild("Left")
         local playerValue = left:WaitForChild("PlayerValue")
         local currency = left:WaitForChild("Currency")
+        local buttons = left:WaitForChild("Buttons")
+            local shop = buttons:WaitForChild("Shop")
     local right = Hud.Ui:WaitForChild("Right")
         local largeValue = right:WaitForChild("LargeValue")
         local mediumValue = right:WaitForChild("MediumValue")
@@ -85,6 +88,10 @@ function Hud.FrameworkStart()
         local doubleValue = bottom:WaitForChild("2xValue")
         local doubleSpeed = bottom:WaitForChild("2xSpeed")
         local killAll = bottom:WaitForChild("KillAll")
+
+    shop.Button.Icon.Activated:Connect(function()
+        Shop.Toggle()
+    end)
 
     smallValue.Activated:Connect(function()
         if Hud.PurchaseLock then return end

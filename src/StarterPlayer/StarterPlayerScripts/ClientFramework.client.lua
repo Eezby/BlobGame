@@ -3,6 +3,7 @@ local Players = game:GetService("Players")
 
 local Utility = ReplicatedStorage:WaitForChild("Utility")
 local RepModules = ReplicatedStorage:WaitForChild("Modules")
+local Components = ReplicatedStorage:WaitForChild("Components")
 
 local LocalPlayer = Players.LocalPlayer
 local PlayerScripts = LocalPlayer:WaitForChild("PlayerScripts")
@@ -33,6 +34,7 @@ local clientModules = {}
 recursivelyGetModules(Utility, clientModules)
 recursivelyGetModules(RepModules, clientModules)
 recursivelyGetModules(PlayerModules, clientModules)
+table.insert(clientModules, Components)
 
 Framework.Load(clientModules)
 Framework.SetClientLoaded("Loaded")

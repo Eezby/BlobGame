@@ -20,6 +20,12 @@ local SPAWN_AREAS = {
         MAX_ITEMS = 1000,
         MIN_VALUE = 1,
         MAX_VALUE = 10,
+    },
+
+    Vip = {
+        MAX_ITEMS = 200,
+        MIN_VALUE = 10,
+        MAX_VALUE = 25,
     }
 }
 

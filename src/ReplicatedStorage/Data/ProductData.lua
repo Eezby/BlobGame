@@ -18,7 +18,8 @@ local ProductData = {}
 ProductData.Categories = {
     InGame = {
     },
-    GamePasses = {},
+    GamePasses = {
+    },
     DevProducts = {
         ValuePurchases = {
             SmallValue = {
@@ -73,6 +74,16 @@ ProductData.Categories = {
         Revive3 = {
             Name = "Revive3",
             Id = 1944521359
+        },
+
+        StarterPack = {
+            Name = "StarterPack",
+            Id = 2156000998,
+            Values = {
+                Currency = 10000,
+                Value = 5000,
+                Speed = 1
+            }
         },
 
         Diamonds = {
