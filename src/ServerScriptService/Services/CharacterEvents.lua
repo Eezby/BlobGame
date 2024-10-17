@@ -68,7 +68,6 @@ local function resizePlayer(entity: Player | BotServiceTypes.Bot)
 end
 
 function CharacterEvents.FrameworkInit()
-    print'init'
     CharacterEvents.Remote = Warp.Server("CharacterEventsRemote")
     CharacterEvents.DeathScreenRemote = Warp.Server("DeathScreenRemote")
 
@@ -127,6 +126,8 @@ function CharacterEvents.KillEntity(entity: Player | BotServiceTypes.Bot, killer
             value = ValueCache.GetPlayerValue(entity, "Value") or 0,
             canRevenge = ValueCache.GetPlayerValue(entity, "Killer") ~= nil
         })
+    else
+        entity:Kill()
     end
 end
 
@@ -141,6 +142,11 @@ function CharacterEvents._Added(character: Model, value: number?, speedMultiplie
     ValueCache.SetPlayerValue(entity, "SpeedMultiplier", speedMultiplier or 0, Players:GetPlayers())
     ValueCache.SetPlayerValue(entity, "Killer", nil)
     ValueCache.SetPlayerValue(entity, "Revives", revives or 0, Players:GetPlayers())
+    ValueCache.SetPlayerValue(entity, "SpawnProtection", true)
+
+    task.delay(5, function()
+        ValueCache.SetPlayerValue(entity, "SpawnProtection", false)
+    end)
 
     if isPlayer then
         CharacterEvents.DeathScreenRemote:Fire(true, entity, "Hide")
@@ -153,6 +159,7 @@ function CharacterEvents._Added(character: Model, value: number?, speedMultiplie
     end)
 
     local speedMultiplierConnection = ValueCache.SetCallback("SpeedMultiplier", function(callbackData: ValueCache.CallbackData)
+        print(callbackData)
         if callbackData.player ~= entity then return end
         adjustSpeed(entity)
     end)

@@ -26,16 +26,18 @@ function Bot.new()
         end)
 
         userInfo = result[1]
-    until success
+    until success and userInfo ~= nil
     
     self.DisplayName = userInfo.DisplayName
     self.Name = userInfo.Username
 
-    CharacterEvents.CreateCharacter(self)
-
-    self.Character.Parent = workspace.Bots
-
     return self
+end
+
+function Bot:CreateCharacter()
+    CharacterEvents.CreateCharacter(self)
+    self.Character.Parent = workspace.Bots
+    CharacterEvents._Added(self.Character)
 end
 
 function Bot:Start()
@@ -43,6 +45,15 @@ function Bot:Start()
 end
 
 function Bot:Kill()
+    AutoFarmService.Stop(self)
+    task.delay(1, function()
+        self:CreateCharacter()
+        self:Start()
+    end)
+end
+
+function Bot:Destroy()
+    self.Character:Destroy()
 end
 
 return Bot
