@@ -149,6 +149,11 @@ function ValueCache.SyncPlayerValues(player: Player)
     end
 end
 
+function ValueCache.SyncValue(player: Player, key: any)
+    if not ValueCache.GetValue(key) then return end
+    ValueCache.ReplicateValue(player, key, ValueCache.GetValue(key))
+end
+
 function ValueCache.SetCallback(key: any, callback: (Callback) -> any)
     local id = HttpService:GenerateGUID(false)
     

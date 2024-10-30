@@ -46,7 +46,7 @@ function AutoFarmService.Start(entity: Player | BotServiceTypes.Bot)
 
     AutoFarmService.ActiveAutoFarms[entity].LoopTask = task.spawn(function()
         while entity.Character and AutoFarmService.ActiveAutoFarms[entity] ~= nil do
-            local item = ItemCollectionService.GetClosestItem(entity.Character:GetPivot().Position)
+            local item = ItemCollectionService.GetClosestItem(entity, entity.Character:GetPivot().Position)
             if not item then
                 task.wait(1)
                 continue

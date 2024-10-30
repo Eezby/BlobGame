@@ -18,9 +18,9 @@ function Bot.new()
     }, Bot)
 
     local userInfo = nil
-
+    local userId = nil
     repeat
-        local userId = math.random(100000, 100000000)
+        userId = math.random(100000, 100000000)
         local success, result = pcall(function()
             return UserService:GetUserInfosByUserIdsAsync({userId})
         end)
@@ -28,6 +28,7 @@ function Bot.new()
         userInfo = result[1]
     until success and userInfo ~= nil
     
+    self.UserId = userId
     self.DisplayName = userInfo.DisplayName
     self.Name = userInfo.Username
 

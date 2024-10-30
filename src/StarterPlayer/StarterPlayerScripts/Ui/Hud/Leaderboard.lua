@@ -5,55 +5,56 @@ local Utility = ReplicatedStorage:WaitForChild("Utility")
 local ValueCache = require(Utility:WaitForChild("ValueCache"))
 local SharedFunctions = require(Utility:WaitForChild("SharedFunctions"))
 
+local Packages = ReplicatedStorage:WaitForChild("Packages")
+local Warp = require(Packages:WaitForChild("Warp"))
+
 local LocalPlayer = Players.LocalPlayer
 
 local Leaderboard = {}
 Leaderboard.Ui = nil
 Leaderboard.Hud = nil
 Leaderboard.Templates = nil
+Leaderboard.Remote = nil
 Leaderboard.Loading = {}
+Leaderboard.Entities = {}
 
 function Leaderboard.Initialize(hud: any)
     Leaderboard.Hud = hud
     Leaderboard.Templates = hud.Ui:WaitForChild("Templates")
     Leaderboard.Ui = hud.Ui:WaitForChild("Right"):WaitForChild("Leaderboard")
 
-    for _,player in Players:GetPlayers() do
-        Leaderboard._AddPlayer(player)
-    end
-
-    Players.ChildRemoved:Connect(function(player: Player)
-        Leaderboard._RemovePlayer(player)
-        Leaderboard.Update()
-    end)
-
-    Players.ChildAdded:Connect(function(player: Player)
-        Leaderboard._AddPlayer(player)
-        Leaderboard.Update()
-    end)
-
+    Leaderboard.Remote = Warp.Client("LeaderboardService")
+    
+    Leaderboard.Entities = Leaderboard.Remote:Invoke(30)
     Leaderboard.Update()
+
+    task.spawn(function()
+        while true do
+            task.wait(1)
+            Leaderboard.Entities = Leaderboard.Remote:Invoke(30)
+            Leaderboard.Update()
+        end
+    end)
 end
 
-function Leaderboard.Update()
-    local players = Players:GetPlayers()
+function Leaderboard.Update(forceEntity: Player | any?, forceValue: number?)
+    if not Leaderboard.Entities then return end
+
     local placements = {}
 
-    for _,player in players do
-        local ui = Leaderboard.Ui.Container:FindFirstChild(player.UserId)
-        if not ui then
-            ui = Leaderboard._AddPlayer(player)
+    for _,entityData in Leaderboard.Entities do
+        local entity = entityData.entity
+        local value = entityData.value
+
+        if forceEntity == entity then
+            value = forceValue
         end
 
+        local ui, newValue = Leaderboard.UpdateEntity(entity, value)
         if not ui then continue end
 
-        local existingValue = ui.Container.ValueLabel.Text
-        local newValue = ValueCache.GetPlayerValue(player, "Value") or tonumber(existingValue)
-
-        ui.Container.ValueLabel.Text = if newValue ~= nil then SharedFunctions.Abbreviate(newValue) else existingValue
-
         table.insert(placements, {
-            player = player,
+            entity = entity,
             value = newValue,
             ui = ui
         })
@@ -70,18 +71,36 @@ function Leaderboard.Update()
     end
 end
 
-function Leaderboard._AddPlayer(player: Player)
-    if Leaderboard.Loading[player.UserId] then return end
-    Leaderboard.Loading[player.UserId] = true
+function Leaderboard.UpdateEntity(entity: Player | any, value: number?)
+    value = value or ValueCache.GetPlayerValue(entity, "Value") or 0
+
+    local ui = Leaderboard.Ui.Container:FindFirstChild(entity.UserId)
+    if not ui then
+        ui = Leaderboard._AddEntity(entity)
+    end
+
+    if not ui then return end
+
+    local existingValue = ui.Container.ValueLabel.Text
+    local newValue = value or tonumber(existingValue)
+
+    ui.Container.ValueLabel.Text = if newValue ~= nil then SharedFunctions.Abbreviate(newValue) else existingValue
+
+    return ui, newValue
+end
+
+function Leaderboard._AddEntity(entity: Player | any)
+    if Leaderboard.Loading[entity.UserId] then return end
+    Leaderboard.Loading[entity.UserId] = true
 
     local ui = Leaderboard.Templates.LeaderboardEntry:Clone()
-    ui.Name = player.UserId
+    ui.Name = entity.UserId
 
-    local playerIcon = Players:GetUserThumbnailAsync(player.UserId, Enum.ThumbnailType.AvatarBust, Enum.ThumbnailSize.Size60x60)
+    local playerIcon = Players:GetUserThumbnailAsync(entity.UserId, Enum.ThumbnailType.AvatarBust, Enum.ThumbnailSize.Size60x60)
     ui.Container.PlayerIcon.Image = playerIcon
 
-    local shortedName = player.DisplayName:sub(1, 17)
-    ui.Container.PlayerName.Text = if shortedName:len() < player.DisplayName:len() then shortedName .. "..." else player.DisplayName
+    local shortedName = entity.DisplayName:sub(1, 17)
+    ui.Container.PlayerName.Text = if shortedName:len() < entity.DisplayName:len() then shortedName .. "..." else entity.DisplayName
     ui.Container.Placement.Text = `{#Players:GetPlayers()}.`
     ui.Container.ValueLabel.Text = "0"
     ui.LayoutOrder = 0
@@ -89,13 +108,13 @@ function Leaderboard._AddPlayer(player: Player)
 
     ui.Parent = Leaderboard.Ui.Container
 
-    Leaderboard.Loading[player.UserId] = nil
+    Leaderboard.Loading[entity.UserId] = nil
 
     return ui
 end
 
-function Leaderboard._RemovePlayer(player: Player)
-    local ui = Leaderboard.Ui.Container:FindFirstChild(player.UserId)
+function Leaderboard._RemoveEntity(entity: Player | any)
+    local ui = Leaderboard.Ui.Container:FindFirstChild(entity.UserId)
     if not ui then return end
 
     ui:Destroy()

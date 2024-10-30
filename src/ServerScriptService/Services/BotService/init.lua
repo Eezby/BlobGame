@@ -1,5 +1,9 @@
 local Players = game:GetService("Players")
 local ServerScriptService = game:GetService("ServerScriptService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Packages = ReplicatedStorage.Packages
+local Signal = require(Packages.Signal)
 
 local Services = ServerScriptService.Services
 local ItemCollectionService = require(Services.ItemCollectionService)
@@ -10,6 +14,8 @@ local Bot = require(script.Bot)
 
 local BotService = {}
 BotService.ActiveBots = {}
+BotService.BotAdded = Signal.new()
+BotService.BotRemoved = Signal.new()
 
 function BotService.FrameworkInit()
 end
@@ -41,7 +47,19 @@ function BotService.CreateBot()
 
     bot:CreateCharacter()
     bot:Start()
+
+    BotService.BotAdded:Fire(bot)
+
     return bot
+end
+
+function BotService.RemoveBot(bot)
+    local index = table.find(BotService.ActiveBots, bot)
+    if index then
+        table.remove(BotService.ActiveBots, index)
+    end
+
+    BotService.BotRemoved:Fire(bot)
 end
 
 function BotService.GetBotFromCharacter(character: Model)

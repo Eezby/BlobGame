@@ -13,6 +13,10 @@ function ProfileTemplate.Get()
             Deaths = 0,
             Streak = 0,
         },
+        VIPStatus = {
+            Active = false,
+            Expiration = 0,
+        },
         PurchaseHistory = {}
     }
 end

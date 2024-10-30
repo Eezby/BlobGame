@@ -40,9 +40,18 @@ local function setupReplicatedValues(player: Player)
     end
 
     ValueCache.SetPlayerValue(player, "Deaths", deaths)
+
+    local gotVIPStatusSuccess, vipStatus = DataService.GetData(player, "VIPStatus")
+    if not gotVIPStatusSuccess then
+        _warn("Failed to get vip status for player: ", vipStatus, player)
+    end
+
+    ValueCache.SetPlayerValue(player, "VIPStatus", vipStatus, player)
+    
     ValueCache.SetPlayerValue(player, "Value", GlobalConstants.StartValue, Players:GetPlayers())
     
     ValueCache.SyncPlayerValues(player)
+    ValueCache.SyncValue(player, "LeaderboardEntities")
 end
 
 function OnJoin.FrameworkInit()

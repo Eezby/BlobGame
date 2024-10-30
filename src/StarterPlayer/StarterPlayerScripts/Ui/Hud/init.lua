@@ -157,9 +157,8 @@ function Hud.FrameworkStart()
     ValueCache.GetPlayerValueAsync(LocalPlayer, "Diamonds"):andThen(updateCurrency)
 
     ValueCache.SetCallback("Value", function(callbackData: ValueCache.CallbackData)
-        Leaderboard.Update()
-        
         if callbackData.player ~= LocalPlayer then return end
+        Leaderboard.Update(LocalPlayer, callbackData.value)
         updatePlayerValue(callbackData.value)
     end)
 

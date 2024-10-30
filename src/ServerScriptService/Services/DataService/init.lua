@@ -133,6 +133,18 @@ function DataService.AddDeath(player: Player)
     return true
 end
 
+function DataService.AddVIPStatus(player: Player, expiration: number)
+    local success, profile = DataService.GetProfile(player)
+    if not success or not profile then return false, "No profile" end
+
+    profile.Data.VIPStatus.Active = true
+    profile.Data.VIPStatus.Expiration = expiration
+
+    ValueCache.SetPlayerValue(player, "VIPStatus", profile.Data.VIPStatus, player)
+
+    return true
+end
+
 function DataService.AddPurchaseHistory(player: Player, productType: string, purchaseData: PurchaseData)
     local success, profile = DataService.GetProfile(player)
     if not success or not profile then return false, "No profile" end
@@ -189,6 +201,11 @@ function DataService._LoadPlayer(player: Player): (boolean, table, boolean?)
     if isFirstTimeUser then
         _silent("✨First time user detected for", player.Name)
         profile.Data.IsFirstTimeUser = false
+    end
+
+    local currentTime = SharedFunctions.GetUTCTime()
+    if profile.Data.VIPStatus.Expiration < currentTime then
+        profile.Data.VIPStatus.Active = false
     end
 
     DataService.LoadedData[player] = true

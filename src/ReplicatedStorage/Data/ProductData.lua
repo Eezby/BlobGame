@@ -86,9 +86,27 @@ ProductData.Categories = {
             }
         },
 
-        Diamonds = {
+        VIPZone = {
+            Day1 = {
+                Name = "Day1",
+                Id = 2577965819,
+                Value = 86400
+            },
 
-            
+            Month1 = {
+                Name = "Month1",
+                Id = 2577973398,
+                Value = 86400 * 30
+            },
+
+            Forever = {
+                Name = "Forever",
+                Id = 2577980778,
+                Value = 86400 * 365 * 100
+            }
+        },
+
+        Diamonds = {
         }
     }
 }

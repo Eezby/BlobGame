@@ -80,7 +80,6 @@ function CharacterEvents.FrameworkInit()
 end
 
 function CharacterEvents.FrameworkStart()
-    print'fs'
     CharacterEvents.BotService = require(Services:WaitForChild("BotService"))
 end
 
@@ -159,7 +158,6 @@ function CharacterEvents._Added(character: Model, value: number?, speedMultiplie
     end)
 
     local speedMultiplierConnection = ValueCache.SetCallback("SpeedMultiplier", function(callbackData: ValueCache.CallbackData)
-        print(callbackData)
         if callbackData.player ~= entity then return end
         adjustSpeed(entity)
     end)

@@ -26,6 +26,10 @@ local SPAWN_AREAS = {
         MAX_ITEMS = 200,
         MIN_VALUE = 10,
         MAX_VALUE = 25,
+        CanCollectCallback = function(player: Player)
+            local vipStatus = ValueCache.GetPlayerValue(player, "VIPStatus")
+            return vipStatus and vipStatus.Active == true
+        end
     }
 }
 
@@ -82,6 +86,10 @@ end
 function ItemCollectionService.CollectItem(entity: Player | BotServiceTypes.Bot, id: string)
     local item, spawnArea = ItemCollectionService.GetItemFromId(id)
     if item then
+        if SPAWN_AREAS[spawnArea].CanCollectCallback and not SPAWN_AREAS[spawnArea].CanCollectCallback(entity) then
+            return false, "Cannot collect item"
+        end
+
         local wasCollected, failureReason = item:Collect(entity)
         if not wasCollected then
             return false, failureReason
@@ -93,6 +101,7 @@ function ItemCollectionService.CollectItem(entity: Player | BotServiceTypes.Bot,
         task.spawn(ItemCollectionService._PopulateServer)
 
         local currentValue = ValueCache.GetPlayerValue(entity, "Value") or 0
+
         ValueCache.SetPlayerValue(entity, "Value", currentValue + item.value, Players:GetPlayers())
 
         DataService.UpdateCurrency(entity, "Diamonds", GlobalConstants.CurrencyPerItem)
@@ -130,11 +139,13 @@ function ItemCollectionService.ShowItems(player: Player)
     })
 end
 
-function ItemCollectionService.GetClosestItem(position: Vector3)
+function ItemCollectionService.GetClosestItem(entity: Player | BotServiceTypes.Bot, position: Vector3)
     local closestItem = nil
     local closestDistance = math.huge
 
-    for _, data in ItemCollectionService.ActiveItems do
+    for spawnArea, data in ItemCollectionService.ActiveItems do
+        if SPAWN_AREAS[spawnArea].CanCollectCallback and not SPAWN_AREAS[spawnArea].CanCollectCallback(entity) then continue end
+
         for _, item in data.Items do
             if item._collected then continue end
 
