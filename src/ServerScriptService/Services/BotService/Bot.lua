@@ -37,6 +37,13 @@ end
 
 function Bot:CreateCharacter()
     CharacterEvents.CreateCharacter(self)
+
+    local spawnArea = workspace.ItemSpawnAreas.Base
+    self.Character:PivotTo(CFrame.new(spawnArea.Position + Vector3.new(
+        math.random(-spawnArea.Size.X / 2, spawnArea.Size.X / 2),
+        spawnArea.Size.Y / 2 + 3,
+        math.random(-spawnArea.Size.Z / 2, spawnArea.Size.Z / 2)
+    )))
     self.Character.Parent = workspace.Bots
     CharacterEvents._Added(self.Character)
 end

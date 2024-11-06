@@ -22,15 +22,7 @@ end
 
 function BotService.FrameworkStart()
     while true do
-        task.wait(0.25)
-
-        for _,bot in BotService.ActiveBots do
-            for _,itemData in ItemCollectionService.ActiveItems do
-                for _,item in itemData.Items do
-                    ItemCollectionService.CollectItem(bot, item.id)
-                end
-            end
-        end
+        task.wait(1)
 
         local missingPlayers = math.min(Players.MaxPlayers, MAX_BOTS) - (#Players:GetPlayers() + #BotService.ActiveBots)
         if missingPlayers > 0 then

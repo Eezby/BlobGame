@@ -1,4 +1,5 @@
 local HttpService = game:GetService("HttpService")
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
@@ -21,16 +22,50 @@ export type Item = {
 local Item = {}
 Item.__index = Item
 
+function Item.Init(itemCollectService: any)
+    Item.ItemCollectService = itemCollectService
+    Item.BotService = require(Services:WaitForChild("BotService"))
+end
+
 function Item.new(data: Item)
     local self = setmetatable({
         id = data.id,
         position = data.position,
         value = data.value,
         collectedEvent = Signal.new(),
+        instance = nil,
         _collected = false
     }, Item)
 
+    self:CreateVisual()
+
     return self
+end
+
+function Item:CreateVisual()
+    self.instance = ReplicatedStorage.Assets.Objects.Item:Clone()
+    self.instance:PivotTo(CFrame.new(self.position))
+    self.instance.Color = Color3.fromRGB(
+        math.random(0, 255),
+        math.random(0, 255),
+        math.random(0, 255)
+    )
+    self.instance.Size = Vector3.new(
+        math.clamp(self.value * 0.15, 0.75, 3),
+        math.clamp(self.value * 0.15, 0.75, 3),
+        math.clamp(self.value * 0.15, 0.75, 3)
+    )
+
+    self.instance.Parent = workspace.Items
+
+    self.instance.Touched:Connect(function(object: BasePart)
+        local character = object.Parent
+        local entity = Players:GetPlayerFromCharacter(character) or Item.BotService.GetBotFromCharacter(character)
+
+        if not entity then return end
+
+        Item.ItemCollectService.CollectItem(entity, self.id)
+    end)
 end
 
 function Item:Collect(entity: Player | BotServiceTypes.Bot)
@@ -49,16 +84,9 @@ function Item:Collect(entity: Player | BotServiceTypes.Bot)
 
     self._collected = true
     self.collectedEvent:Fire()
+    self.instance:Destroy()
 
     return true
-end
-
-function Item:Package()
-    return {
-        id = self.id,
-        position = self.position,
-        value = self.value
-    }
 end
 
 return Item

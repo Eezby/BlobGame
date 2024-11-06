@@ -1,3 +1,4 @@
+local SoundService = game:GetService("SoundService")
 export type CustomProperties = {
     variance: number?
 }
@@ -34,6 +35,12 @@ function AudioService.Play(sound: Instance, parent: Instance, audioProperties: t
     soundClone:Play()
 
     return soundClone
+end
+
+function AudioService.Music(sound: Instance)
+    return AudioService.Play(sound, SoundService.Music, {
+        Looped = true
+    })
 end
 
 return AudioService

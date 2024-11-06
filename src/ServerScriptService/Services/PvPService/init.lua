@@ -93,7 +93,10 @@ function PvPService._CheckEntity(entity: Player | BotServiceTypes.Bot)
         local otherCharacter = bot.Character
         if not otherCharacter then continue end
 
-        local otherPlayerSize = otherCharacter.Ball.Size.X / 2
+        local otherPlayerBall = otherCharacter:FindFirstChild("Ball")
+        if not otherPlayerBall then continue end
+
+        local otherPlayerSize = otherPlayerBall.Size.X / 2
         local otherPlayerPosition = otherCharacter.HumanoidRootPart.Position * Vector3.new(1,0,1)
 
         if ValueCache.GetPlayerValue(bot, "SpawnProtection") then

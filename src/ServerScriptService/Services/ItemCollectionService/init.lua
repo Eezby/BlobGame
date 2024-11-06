@@ -42,32 +42,11 @@ ItemCollectionService.Random = Random.new()
 ItemCollectionService.CurrentId = 0
 ItemCollectionService.BotService = nil
 
-local function packageActiveItems()
-    local items = {}
-
-    for spawnArea, data in ItemCollectionService.ActiveItems do
-        items[spawnArea] = {
-            Items = {}
-        }
-
-        for _, item in data.Items do
-            items[spawnArea].Items[item.id] = item:Package()
-        end
-    end
-
-    return items
-end
+export type ItemCollectionService = typeof(ItemCollectionService)
 
 function ItemCollectionService.FrameworkInit()
     ItemCollectionService.Remote = Warp.Server("ItemCollectionService")
-
-    ItemCollectionService.Remote:Connect(function(player: Player, action: string, data: any)
-        if action == "CollectItem" then
-            return ItemCollectionService.CollectItem(player, data.id)
-        elseif action == "RequestItemLoad" then
-            ItemCollectionService.ShowItems(player)
-        end
-    end)
+    Item.Init(ItemCollectionService)
 end
 
 function ItemCollectionService.FrameworkStart()
@@ -95,27 +74,28 @@ function ItemCollectionService.CollectItem(entity: Player | BotServiceTypes.Bot,
             return false, failureReason
         end
 
+        local isPlayer = Players:GetPlayerFromCharacter(entity.Character) ~= nil
+
         ItemCollectionService.ActiveItems[spawnArea].Items[id] = nil
         ItemCollectionService.ActiveItems[spawnArea].Count -= 1
 
         task.spawn(ItemCollectionService._PopulateServer)
 
+        local valueToAdd = if isPlayer then item.value else math.ceil(item.value / 2)
+
         local currentValue = ValueCache.GetPlayerValue(entity, "Value") or 0
-
-        ValueCache.SetPlayerValue(entity, "Value", currentValue + item.value, Players:GetPlayers())
-
+        ValueCache.SetPlayerValue(entity, "Value", currentValue + valueToAdd, Players:GetPlayers())
         DataService.UpdateCurrency(entity, "Diamonds", GlobalConstants.CurrencyPerItem)
 
         for _,otherPlayer in Players:GetPlayers() do
             if otherPlayer == entity then continue end
-
-            ItemCollectionService.Remote:Fire(true, otherPlayer, "DestroyItem", {
-                Id = item.id,
-                SpawnArea = spawnArea
-            })
         end
 
         item.collectedEvent:DisconnectAll()
+
+        if isPlayer then
+            ItemCollectionService.Remote:Fire(true, entity, "CollectedItem")
+        end
 
         return true
     end
@@ -131,12 +111,6 @@ function ItemCollectionService.GetItemFromId(id: string)
             end
         end
     end
-end
-
-function ItemCollectionService.ShowItems(player: Player)
-    ItemCollectionService.Remote:Fire(true, player, "LoadItems", {
-        Items = packageActiveItems()
-    })
 end
 
 function ItemCollectionService.GetClosestItem(entity: Player | BotServiceTypes.Bot, position: Vector3)
@@ -172,13 +146,6 @@ function ItemCollectionService._PopulateServer()
             })
             ItemCollectionService.ActiveItems[spawnArea].Items[item.id] = item
             ItemCollectionService.ActiveItems[spawnArea].Count += 1
-
-            for _,player in Players:GetPlayers() do
-                ItemCollectionService.Remote:Fire(true, player, "CreateItem", {
-                    Item = item:Package(),
-                    SpawnArea = spawnArea
-                })
-            end
         end
     end
 end
