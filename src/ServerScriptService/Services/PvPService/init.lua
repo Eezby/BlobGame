@@ -62,7 +62,8 @@ function PvPService._CheckEntity(entity: Player | BotServiceTypes.Bot)
     end
 
     local playerPosition = character.HumanoidRootPart.Position * Vector3.new(1,0,1)
-    local playerSize = character.Ball.Size.X / 2
+    local _,size = character:GetBoundingBox()
+    local playerSize = size.X / 2
 
     for _,otherPlayer in Players:GetPlayers() do
         if otherPlayer == entity then continue end
@@ -70,7 +71,8 @@ function PvPService._CheckEntity(entity: Player | BotServiceTypes.Bot)
         local otherCharacter = otherPlayer.Character
         if not otherCharacter then continue end
 
-        local otherPlayerSize = otherCharacter.Ball.Size.X / 2
+        local _,size = otherCharacter:GetBoundingBox()
+        local otherPlayerSize = size.X / 2
         local otherPlayerPosition = otherCharacter.HumanoidRootPart.Position * Vector3.new(1,0,1)
 
         if ValueCache.GetPlayerValue(otherPlayer, "SpawnProtection") then
@@ -93,15 +95,13 @@ function PvPService._CheckEntity(entity: Player | BotServiceTypes.Bot)
         local otherCharacter = bot.Character
         if not otherCharacter then continue end
 
-        local otherPlayerBall = otherCharacter:FindFirstChild("Ball")
-        if not otherPlayerBall then continue end
-
-        local otherPlayerSize = otherPlayerBall.Size.X / 2
-        local otherPlayerPosition = otherCharacter.HumanoidRootPart.Position * Vector3.new(1,0,1)
-
         if ValueCache.GetPlayerValue(bot, "SpawnProtection") then
             continue
         end
+
+        local _,size = otherCharacter:GetBoundingBox()
+        local otherPlayerSize = size.X / 2
+        local otherPlayerPosition = otherCharacter.HumanoidRootPart.Position * Vector3.new(1,0,1)
 
         -- If overlapping by 50% or more, kill smaller player
         if (playerPosition - otherPlayerPosition).Magnitude <= (playerSize + otherPlayerSize) then

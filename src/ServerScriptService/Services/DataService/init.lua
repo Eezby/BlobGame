@@ -145,6 +145,16 @@ function DataService.AddVIPStatus(player: Player, expiration: number)
     return true
 end
 
+function DataService.SetSkin(player: Player, skinName: string)
+    local success, profile = DataService.GetProfile(player)
+    if not success or not profile then return false, "No profile" end
+
+    profile.Data.Skin = skinName
+    ValueCache.SetPlayerValue(player, "Skin", skinName, player)
+
+    return true
+end
+
 function DataService.AddPurchaseHistory(player: Player, productType: string, purchaseData: PurchaseData)
     local success, profile = DataService.GetProfile(player)
     if not success or not profile then return false, "No profile" end

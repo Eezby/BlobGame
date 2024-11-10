@@ -8,6 +8,12 @@ function ProfileTemplate.Get()
         Currencies = {
             Diamonds = 0,
         },
+        Skin = "Default",
+        Inventory = {
+            Skins = {
+                "Default"
+            }
+        },
         Stats = {
             Kills = 0,
             Deaths = 0,

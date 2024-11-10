@@ -77,10 +77,11 @@ function Item:Collect(entity: Player | BotServiceTypes.Bot)
     local characterPosition = character:GetPivot().Position
     local distanceFromItem = (characterPosition - self.position).Magnitude
 
-    local size = character.Ball.Size.X / 2
+    local _,size = character:GetBoundingBox()
+    local radius = size.X / 2
     local buffer = if entity.Character == workspace.Bots then 0 else 5
 
-    if distanceFromItem > size + buffer then return false, "Too far away" end
+    if distanceFromItem > radius + buffer then return false, "Too far away" end
 
     self._collected = true
     self.collectedEvent:Fire()

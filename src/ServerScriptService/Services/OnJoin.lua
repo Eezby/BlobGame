@@ -47,7 +47,14 @@ local function setupReplicatedValues(player: Player)
     end
 
     ValueCache.SetPlayerValue(player, "VIPStatus", vipStatus, player)
-    
+
+    local gotSkinSuccess, skin = DataService.GetData(player, "Skin")
+    if not gotSkinSuccess then
+        _warn("Failed to get skin for player: ", skin, player)
+    end
+
+    ValueCache.SetPlayerValue(player, "Skin", skin, player)
+
     ValueCache.SetPlayerValue(player, "Value", GlobalConstants.StartValue, Players:GetPlayers())
     
     ValueCache.SyncPlayerValues(player)

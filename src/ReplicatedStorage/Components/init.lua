@@ -13,7 +13,6 @@ end
 function Components.FrameworkStart()
     for _,component in script:GetChildren() do
         local taggedInstances = CollectionService:GetTagged(component.Name)
-        print(taggedInstances)
         for _,instance in taggedInstances do
             Components.ApplyComponent(component.Name, instance)
         end

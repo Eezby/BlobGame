@@ -18,6 +18,7 @@ local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
 local PlayerScripts = LocalPlayer:WaitForChild("PlayerScripts")
 local Ui = PlayerScripts:WaitForChild("Ui")
 local Shop = require(Ui:WaitForChild("Shop"))
+local Skins = require(Ui:WaitForChild("Skins"))
 
 local Leaderboard = require(script:WaitForChild("Leaderboard"))
 
@@ -79,6 +80,7 @@ function Hud.FrameworkStart()
         local currency = left:WaitForChild("Currency")
         local buttons = left:WaitForChild("Buttons")
             local shop = buttons:WaitForChild("Shop")
+            local skins = buttons:WaitForChild("Skins")
     local right = Hud.Ui:WaitForChild("Right")
         local largeValue = right:WaitForChild("LargeValue")
         local mediumValue = right:WaitForChild("MediumValue")
@@ -91,6 +93,10 @@ function Hud.FrameworkStart()
 
     shop.Button.Icon.Activated:Connect(function()
         Shop.Toggle()
+    end)
+
+    skins.Button.Icon.Activated:Connect(function()
+        Skins.Toggle()
     end)
 
     smallValue.Activated:Connect(function()

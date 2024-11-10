@@ -58,10 +58,11 @@ local function resizePlayer(entity: Player | BotServiceTypes.Bot)
     local value = ValueCache.GetPlayerValue(entity, "Value") or 0
     local growthNumber = getGrowthFactor(entity)
 
-    character.Ball.Size = Vector3.new(growthNumber, growthNumber, growthNumber)
-    character.Ball.NameplateAttachment.Position = Vector3.new(0, growthNumber / 2, 0)
-    character.Ball.PlayerBillboard.Size = UDim2.fromScale(growthNumber / 1.5, growthNumber / 1.5)
-    character.Ball.NameplateAttachment.Nameplate.Frame.ValueLabel.Text = SharedFunctions.Abbreviate(value)
+    character.CollectionPart.Size = Vector3.new(growthNumber, growthNumber, growthNumber)
+    character.Visual:ScaleTo(growthNumber / 5)
+    character.Visual.PrimaryPart.NameplateAttachment.Position = Vector3.new(0, growthNumber / 2, 0)
+    character.Visual.PrimaryPart.PlayerBillboard.Size = UDim2.fromScale(growthNumber / 1.5, growthNumber / 1.5)
+    character.Visual.PrimaryPart.NameplateAttachment.Nameplate.Frame.ValueLabel.Text = SharedFunctions.Abbreviate(value)
 
     local addedZoom = if growthNumber <= 100 then 0 else growthNumber - 100
     entity.CameraMaxZoomDistance = StarterPlayer.CameraMaxZoomDistance + addedZoom
@@ -84,26 +85,49 @@ function CharacterEvents.FrameworkStart()
 end
 
 function CharacterEvents.CreateCharacter(entity: Player | BotServiceTypes.Bot)
+    local skin = ValueCache.GetPlayerValue(entity, "Skin") or "Meteor"
+
     local character = Objects.Character:Clone()
     character:PivotTo(CFrame.new(
         math.random(-5,5),
         5,
         math.random(-5,5)
     ))
-    character.Ball.Color = Color3.fromRGB(
-        math.random(0, 255),
-        math.random(0, 255),
-        math.random(0, 255)
-    )
+
+    local skinInstance = Assets.Skins[skin]:Clone()
+    skinInstance.Name = "Visual"
+    skinInstance:PivotTo(character.HumanoidRootPart:GetPivot())
+    skinInstance.Parent = character
+
+    character.HumanoidRootPart.WeldConstraint.Part0 = character.HumanoidRootPart
+    character.HumanoidRootPart.WeldConstraint.Part1 = skinInstance.PrimaryPart
+
+    local nameplateAttachment = Assets.Ui.CharacterNameplate.NameplateAttachment:Clone()
+    nameplateAttachment.Parent = skinInstance.PrimaryPart
+
+    local playerBillboard = Assets.Ui.PlayerBillboard:Clone()
+    playerBillboard.Parent = skinInstance.PrimaryPart
+
+    for _,object in skinInstance:GetChildren() do
+        if object:GetAttribute("Colorable") and object:IsA("BasePart") then
+            object.Color = Color3.fromRGB(
+                math.random(0, 255),
+                math.random(0, 255),
+                math.random(0, 255)
+            )
+        end
+    end
+
     character.Parent = workspace
     character.Name = entity.Name
 
     character.Humanoid.WalkSpeed = GlobalConstants.StartSpeed
-    character.Ball.NameplateAttachment.Nameplate.Frame.PlayerData.PlayerName.Text = entity.DisplayName
+    nameplateAttachment.Nameplate.Frame.PlayerData.PlayerName.Text = entity.DisplayName
+
     entity.CameraMaxZoomDistance = StarterPlayer.CameraMaxZoomDistance
 
     local playerIcon = Players:GetUserThumbnailAsync(entity.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size60x60)
-    character.Ball.PlayerBillboard.PlayerIcon.Image = playerIcon
+    playerBillboard.PlayerIcon.Image = playerIcon
 
     entity.Character = character
 end
