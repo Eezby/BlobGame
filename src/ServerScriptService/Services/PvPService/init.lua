@@ -1,9 +1,14 @@
 local Players = game:GetService("Players")
 local ServerScriptService = game:GetService("ServerScriptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local SoundService = game:GetService("SoundService")
+
+local Assets = ReplicatedStorage:WaitForChild("Assets")
+local Sounds = Assets:WaitForChild("Sounds")
 
 local Utility = ReplicatedStorage:WaitForChild("Utility")
 local ValueCache = require(Utility.ValueCache)
+local AudioService = require(Utility.AudioService)
 
 local Services = ServerScriptService:WaitForChild("Services")
 local CharacterEvents = require(Services.CharacterEvents)
@@ -13,6 +18,8 @@ local BotServiceTypes = require(Services.BotService.Types)
 
 local RepModules = ReplicatedStorage:WaitForChild("Modules")
 local ChatService = require(RepModules.ChatService)
+
+local ChatMessages = require(script.ChatMessages)
 
 local PvPService = {}
 
@@ -29,6 +36,8 @@ function PvPService.KillPlayer(entity: Player | BotServiceTypes.Bot, killer: Pla
     local playerValue = ValueCache.GetPlayerValue(entity, "Value") or 0
     local killerValue = ValueCache.GetPlayerValue(killer, "Value") or 0
 
+    AudioService.Play(Sounds.Eat, SoundService.Sfx)
+
     DataService.AddKill(killer)
     DataService.AddDeath(entity)
 
@@ -40,18 +49,33 @@ function PvPService.KillPlayer(entity: Player | BotServiceTypes.Bot, killer: Pla
     for _,messagePlayer in Players:GetPlayers() do
         ChatService.SendMessage(messagePlayer, `{killer.DisplayName} ({killerValue}) ate {entity.DisplayName} ({playerValue})`)
     end
+
+    local rageChance = math.random(1,4)
+    if rageChance <= 4 then
+        task.delay(rageChance, function()
+            local entityRandom = Random.new(entity.UserId)
+            local r = entityRandom:NextInteger(50,255)
+            local g = entityRandom:NextInteger(50,255)
+            local b = entityRandom:NextInteger(50,255)
+
+            local chatMessage = ChatMessages[math.random(1,#ChatMessages)]:lower()
+            for _,messagePlayer in Players:GetPlayers() do
+                ChatService.SendMessage(messagePlayer, `<font color="rgb({r},{g},{b})">{entity.DisplayName}:</font> {chatMessage}`)
+            end
+        end)
+    end
 end
 
 
 function PvPService._CheckPlayers()
     for _,player in Players:GetPlayers() do
-        PvPService._CheckEntity(player)
+        task.spawn(PvPService._CheckEntity, player)
     end
 end
 
 function PvPService._CheckBots()
     for _,bot in BotService.ActiveBots do
-        PvPService._CheckEntity(bot)
+        task.spawn(PvPService._CheckEntity, bot)
     end
 end
 
@@ -81,7 +105,10 @@ function PvPService._CheckEntity(entity: Player | BotServiceTypes.Bot)
 
         -- If overlapping by 50% or more, kill smaller player
         if (playerPosition - otherPlayerPosition).Magnitude <= (playerSize + otherPlayerSize) then
-            if playerSize > otherPlayerSize then
+            local playerValue = ValueCache.GetPlayerValue(entity, "Value") or 0
+            local otherPlayerValue = ValueCache.GetPlayerValue(otherPlayer, "Value") or 0
+
+            if playerValue > otherPlayerValue then
                 PvPService.KillPlayer(otherPlayer, entity)
             else
                 PvPService.KillPlayer(entity, otherPlayer)
@@ -105,7 +132,10 @@ function PvPService._CheckEntity(entity: Player | BotServiceTypes.Bot)
 
         -- If overlapping by 50% or more, kill smaller player
         if (playerPosition - otherPlayerPosition).Magnitude <= (playerSize + otherPlayerSize) then
-            if playerSize > otherPlayerSize then
+            local playerValue = ValueCache.GetPlayerValue(entity, "Value") or 0
+            local otherPlayerValue = ValueCache.GetPlayerValue(bot, "Value") or 0
+
+            if playerValue > otherPlayerValue then
                 PvPService.KillPlayer(bot, entity)
             else
                 PvPService.KillPlayer(entity, bot)

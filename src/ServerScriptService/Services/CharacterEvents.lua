@@ -88,11 +88,12 @@ function CharacterEvents.CreateCharacter(entity: Player | BotServiceTypes.Bot)
     local skin = ValueCache.GetPlayerValue(entity, "Skin") or "Meteor"
 
     local character = Objects.Character:Clone()
-    character:PivotTo(CFrame.new(
-        math.random(-5,5),
-        5,
-        math.random(-5,5)
-    ))
+    local spawnArea = workspace.ItemSpawnAreas.Base
+    character:PivotTo(CFrame.new(spawnArea.Position + Vector3.new(
+        math.random(-spawnArea.Size.X / 2, spawnArea.Size.X / 2),
+        spawnArea.Size.Y / 2 + 3,
+        math.random(-spawnArea.Size.Z / 2, spawnArea.Size.Z / 2)
+    )))
 
     local skinInstance = Assets.Skins[skin]:Clone()
     skinInstance.Name = "Visual"

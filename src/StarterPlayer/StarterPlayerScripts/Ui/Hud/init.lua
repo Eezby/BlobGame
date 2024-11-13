@@ -19,6 +19,8 @@ local PlayerScripts = LocalPlayer:WaitForChild("PlayerScripts")
 local Ui = PlayerScripts:WaitForChild("Ui")
 local Shop = require(Ui:WaitForChild("Shop"))
 local Skins = require(Ui:WaitForChild("Skins"))
+local CurrencyProducts = require(Ui:WaitForChild("CurrencyProducts"))
+local ValueProducts = require(Ui:WaitForChild("ValueProducts"))
 
 local Leaderboard = require(script:WaitForChild("Leaderboard"))
 
@@ -150,6 +152,8 @@ function Hud.FrameworkStart()
         Hud.PurchaseLock = false
     end)
 
+    playerValue.Plus.Activated:Connect(ValueProducts.Toggle)
+    currency.Plus.Activated:Connect(CurrencyProducts.Toggle)
 
     playerValue.TweenValue:GetPropertyChangedSignal("Value"):Connect(function()
         playerValue.Frame.Label.Text = SharedFunctions.Abbreviate(playerValue.TweenValue.Value)

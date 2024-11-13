@@ -22,7 +22,6 @@ function AudioService.Play(sound: Instance, parent: Instance, audioProperties: t
     end
 
     if customProperties then
-
         applyCustomProperties(soundClone, customProperties)
     end
 

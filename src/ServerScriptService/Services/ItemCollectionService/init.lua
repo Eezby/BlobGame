@@ -151,15 +151,19 @@ function ItemCollectionService._PopulateServer()
 end
 
 function ItemCollectionService._GetValidPosition(spawnArea: string)
-    local spawnAreanInstance = workspace.ItemSpawnAreas[spawnArea]
+    local spawnAreaInstance = workspace.ItemSpawnAreas[spawnArea]
+    local size = spawnAreaInstance.Size
 
-    local randomUnitVector = ItemCollectionService.Random:NextUnitVector() * Vector3.new(1,0,1)
-    local randomCFrame = spawnAreanInstance:GetPivot() + randomUnitVector * spawnAreanInstance.Size * Vector3.new(0.5, 0, 0.5)
+    local randomX = ItemCollectionService.Random:NextNumber(-size.X / 2, size.X / 2)
+    local randomY = size.Y/2
+    local randomZ = ItemCollectionService.Random:NextNumber(-size.Z / 2, size.Z / 2)
+
+    local randomPosition = spawnAreaInstance.Position + Vector3.new(randomX, randomY, randomZ)
 
     return Vector3.new(
-        math.round(randomCFrame.X),
-        math.round(randomCFrame.Y),
-        math.round(randomCFrame.Z)
+        math.round(randomPosition.X),
+        math.round(randomPosition.Y),
+        math.round(randomPosition.Z)
     )
 end
 
