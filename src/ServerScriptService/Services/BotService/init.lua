@@ -8,9 +8,9 @@ local Signal = require(Packages.Signal)
 local Services = ServerScriptService.Services
 local ItemCollectionService = require(Services.ItemCollectionService)
 
-local MAX_BOTS = 50
-
 local Bot = require(script.Bot)
+
+local MAX_BOTS = 11
 
 local BotService = {}
 BotService.ActiveBots = {}
@@ -24,7 +24,7 @@ function BotService.FrameworkStart()
     while true do
         task.wait(1)
 
-        local maxPlayers = 50--Players.MaxPlayers
+        local maxPlayers = Players.MaxPlayers
         local currentPlayers = #Players:GetPlayers()
 
         local missingPlayers = math.min(maxPlayers, MAX_BOTS) - (currentPlayers + #BotService.ActiveBots)
