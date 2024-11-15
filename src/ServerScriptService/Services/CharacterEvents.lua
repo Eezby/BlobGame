@@ -13,6 +13,7 @@ local Objects = Assets:WaitForChild("Objects")
 
 local Data = ReplicatedStorage:WaitForChild("Data")
 local GlobalConstants = require(Data:WaitForChild("GlobalConstants"))
+local UserImages = require(Data:WaitForChild("UserImages"))
 
 local Utility = ReplicatedStorage:WaitForChild("Utility")
 local ValueCache = require(Utility:WaitForChild("ValueCache"))
@@ -85,7 +86,18 @@ function CharacterEvents.FrameworkStart()
 end
 
 function CharacterEvents.CreateCharacter(entity: Player | BotServiceTypes.Bot)
-    local skin = ValueCache.GetPlayerValue(entity, "Skin") or "Meteor"
+    local isPlayer = entity:IsA("Player")
+    local skin = nil
+    
+    if isPlayer then
+        skin = ValueCache.GetPlayerValue(entity, "Skin")
+    else
+        -- Set to same random skin every time
+        local random = Random.new(entity.UserId)
+        local skins = Assets.Skins:GetChildren()
+        local randomSkin = random:NextInteger(1,#skins)
+        skin = skins[randomSkin].Name
+    end
 
     local character = Objects.Character:Clone()
     local spawnArea = workspace.ItemSpawnAreas.Base
@@ -95,29 +107,7 @@ function CharacterEvents.CreateCharacter(entity: Player | BotServiceTypes.Bot)
         math.random(-spawnArea.Size.Z / 2, spawnArea.Size.Z / 2)
     )))
 
-    local skinInstance = Assets.Skins[skin]:Clone()
-    skinInstance.Name = "Visual"
-    skinInstance:PivotTo(character.HumanoidRootPart:GetPivot())
-    skinInstance.Parent = character
-
-    character.HumanoidRootPart.WeldConstraint.Part0 = character.HumanoidRootPart
-    character.HumanoidRootPart.WeldConstraint.Part1 = skinInstance.PrimaryPart
-
-    local nameplateAttachment = Assets.Ui.CharacterNameplate.NameplateAttachment:Clone()
-    nameplateAttachment.Parent = skinInstance.PrimaryPart
-
-    local playerBillboard = Assets.Ui.PlayerBillboard:Clone()
-    playerBillboard.Parent = skinInstance.PrimaryPart
-
-    for _,object in skinInstance:GetChildren() do
-        if object:GetAttribute("Colorable") and object:IsA("BasePart") then
-            object.Color = Color3.fromRGB(
-                math.random(0, 255),
-                math.random(0, 255),
-                math.random(0, 255)
-            )
-        end
-    end
+    local _, nameplateAttachment, playerBillboard = CharacterEvents._CreateSkin(character, skin)
 
     character.Parent = workspace
     character.Name = entity.Name
@@ -127,7 +117,7 @@ function CharacterEvents.CreateCharacter(entity: Player | BotServiceTypes.Bot)
 
     entity.CameraMaxZoomDistance = StarterPlayer.CameraMaxZoomDistance
 
-    local playerIcon = Players:GetUserThumbnailAsync(entity.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size60x60)
+    local playerIcon = if isPlayer then Players:GetUserThumbnailAsync(entity.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size60x60) else UserImages.GetImage(entity.UserId)
     playerBillboard.PlayerIcon.Image = playerIcon
 
     entity.Character = character
@@ -153,6 +143,57 @@ function CharacterEvents.KillEntity(entity: Player | BotServiceTypes.Bot, killer
     else
         entity:Kill()
     end
+end
+
+function CharacterEvents.ChangeSkin(entity: Player | BotServiceTypes.Bot, skinName: string)
+    local isPlayer = Players:GetPlayerFromCharacter(entity.Character) ~= nil
+    local skin = Assets.Skins[skinName]
+    if not skin then return end
+
+    local character = entity.Character
+    if not character then return end
+
+    local existingSkin = character:FindFirstChild("Visual")
+    if existingSkin then existingSkin:Destroy() end
+
+    local _, nameplateAttachment, playerBillboard = CharacterEvents._CreateSkin(character, skinName)
+    nameplateAttachment.Nameplate.Frame.PlayerData.PlayerName.Text = entity.DisplayName
+
+    local playerIcon = if isPlayer then Players:GetUserThumbnailAsync(entity.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size60x60) else UserImages.GetImage(entity.UserId)
+    playerBillboard.PlayerIcon.Image = playerIcon
+
+    resizePlayer(entity)
+end
+
+function CharacterEvents._CreateSkin(character: Model, skinName: string)
+    local skin = Assets.Skins[skinName]
+    if not skin then return end
+
+    local skinInstance = skin:Clone()
+    skinInstance.Name = "Visual"
+    skinInstance:PivotTo(character.HumanoidRootPart:GetPivot())
+    skinInstance.Parent = character
+
+    character.HumanoidRootPart.WeldConstraint.Part0 = character.HumanoidRootPart
+    character.HumanoidRootPart.WeldConstraint.Part1 = skinInstance.PrimaryPart
+
+    local nameplateAttachment = Assets.Ui.CharacterNameplate.NameplateAttachment:Clone()
+    nameplateAttachment.Parent = skinInstance.PrimaryPart
+
+    local playerBillboard = Assets.Ui.PlayerBillboard:Clone()
+    playerBillboard.Parent = skinInstance.PrimaryPart
+
+    for _,object in skinInstance:GetChildren() do
+        if object:GetAttribute("Colorable") and object:IsA("BasePart") then
+            object.Color = Color3.fromRGB(
+                math.random(0, 255),
+                math.random(0, 255),
+                math.random(0, 255)
+            )
+        end
+    end
+
+    return skinInstance, nameplateAttachment, playerBillboard
 end
 
 function CharacterEvents._Added(character: Model, value: number?, speedMultiplier: number?, revives: number?)

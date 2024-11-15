@@ -3,6 +3,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 
 local Services = ServerScriptService:WaitForChild("Services")
 local DataService = require(Services:WaitForChild("DataService"))
+local CharacterEvents = require(Services.CharacterEvents)
 
 local Data = ReplicatedStorage:WaitForChild("Data")
 local SkinData = require(Data:WaitForChild("SkinData"))
@@ -23,7 +24,7 @@ function SkinService.FrameworkInit()
         if action == "Purchase" then
             return SkinService.Purchase(player, data.skinName)
         elseif action == "Equip" then
-            print(SkinService.Equip(player, data.skinName))
+            SkinService.Equip(player, data.skinName)
         elseif action == "GetSkins" then
             return SkinService.GetSkins(player)
         end
@@ -62,11 +63,14 @@ function SkinService.Equip(player: Player, skinName: string)
     local getInventorySkinSuccess, inventorySkins = DataService.GetData(player, "Inventory", "Skins")
     if not getInventorySkinSuccess then return false, "Failed to get inventory" end
 
-    if table.find(inventorySkins, skinName) then
-        return DataService.SetSkin(player, skinName)
-    end
+    if not table.find(inventorySkins, skinName) then return false, "Not owned" end
 
-    return false, "Not owned"
+    local setSkinSuccess = DataService.SetSkin(player, skinName)
+    if not setSkinSuccess then return false, "Failed to set skin" end
+
+    CharacterEvents.ChangeSkin(player, skinName)
+
+    return true
 end
 
 function SkinService.GetSkins(player: Player)

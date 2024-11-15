@@ -12,6 +12,7 @@ local Warp = require(Packages:WaitForChild("Warp"))
 local Utility = ReplicatedStorage:WaitForChild("Utility")
 local ValueCache = require(Utility:WaitForChild("ValueCache"))
 local SharedFunctions = require(Utility:WaitForChild("SharedFunctions"))
+local AudioService = require(Utility:WaitForChild("AudioService"))
 
 local LocalPlayer = Players.LocalPlayer
 local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
@@ -83,6 +84,7 @@ function Hud.FrameworkStart()
         local buttons = left:WaitForChild("Buttons")
             local shop = buttons:WaitForChild("Shop")
             local skins = buttons:WaitForChild("Skins")
+            local music = buttons:WaitForChild("Music")
     local right = Hud.Ui:WaitForChild("Right")
         local largeValue = right:WaitForChild("LargeValue")
         local mediumValue = right:WaitForChild("MediumValue")
@@ -99,6 +101,18 @@ function Hud.FrameworkStart()
 
     skins.Button.Icon.Activated:Connect(function()
         Skins.Toggle()
+    end)
+
+    music.Button.On.Activated:Connect(function()
+        AudioService.ToggleMusic(false)
+        music.Button.On.Visible = false
+        music.Button.Off.Visible = true
+    end)
+
+    music.Button.Off.Activated:Connect(function()
+        AudioService.ToggleMusic(true)
+        music.Button.On.Visible = true
+        music.Button.Off.Visible = false
     end)
 
     smallValue.Activated:Connect(function()

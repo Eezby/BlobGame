@@ -36,6 +36,8 @@ function PvPService.KillPlayer(entity: Player | BotServiceTypes.Bot, killer: Pla
     local playerValue = ValueCache.GetPlayerValue(entity, "Value") or 0
     local killerValue = ValueCache.GetPlayerValue(killer, "Value") or 0
 
+    local isPlayer = entity:IsA("Player")
+
     AudioService.Play(Sounds.Eat, SoundService.Sfx)
 
     DataService.AddKill(killer)
@@ -50,19 +52,22 @@ function PvPService.KillPlayer(entity: Player | BotServiceTypes.Bot, killer: Pla
         ChatService.SendMessage(messagePlayer, `{killer.DisplayName} ({killerValue}) ate {entity.DisplayName} ({playerValue})`)
     end
 
-    local rageChance = math.random(1,4)
-    if rageChance <= 4 then
-        task.delay(rageChance, function()
-            local entityRandom = Random.new(entity.UserId)
-            local r = entityRandom:NextInteger(50,255)
-            local g = entityRandom:NextInteger(50,255)
-            local b = entityRandom:NextInteger(50,255)
+    -- Bot rage messages
+    if not isPlayer then
+        local rageChance = math.random(1,4)
+        if rageChance <= 2 then
+            task.delay(rageChance, function()
+                local entityRandom = Random.new(entity.UserId)
+                local r = entityRandom:NextInteger(50,255)
+                local g = entityRandom:NextInteger(50,255)
+                local b = entityRandom:NextInteger(50,255)
 
-            local chatMessage = ChatMessages[math.random(1,#ChatMessages)]:lower()
-            for _,messagePlayer in Players:GetPlayers() do
-                ChatService.SendMessage(messagePlayer, `<font color="rgb({r},{g},{b})">{entity.DisplayName}:</font> {chatMessage}`)
-            end
-        end)
+                local chatMessage = ChatMessages[math.random(1,#ChatMessages)]:lower()
+                for _,messagePlayer in Players:GetPlayers() do
+                    ChatService.SendMessage(messagePlayer, `<font color="rgb({r},{g},{b})">{entity.DisplayName}:</font> {chatMessage}`)
+                end
+            end)
+        end
     end
 end
 

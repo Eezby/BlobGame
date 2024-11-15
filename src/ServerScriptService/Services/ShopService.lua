@@ -27,6 +27,7 @@ function ShopService.Purchase(player: Player, recipient: Player, productId: numb
     local productData, categoryName = ProductData.GetByProductId(productId)
     if categoryName == "DevProducts" then
         local successfullyPrompted, promise = ShopService._ExternalPurchase(player, recipient, productData, purchaseData)
+        print(successfullyPrompted, promise)
         if not successfullyPrompted then
             return false
         end

@@ -5,6 +5,9 @@ local Utility = ReplicatedStorage:WaitForChild("Utility")
 local ValueCache = require(Utility:WaitForChild("ValueCache"))
 local SharedFunctions = require(Utility:WaitForChild("SharedFunctions"))
 
+local Data = ReplicatedStorage:WaitForChild("Data")
+local UserImages = require(Data:WaitForChild("UserImages"))
+
 local Packages = ReplicatedStorage:WaitForChild("Packages")
 local Warp = require(Packages:WaitForChild("Warp"))
 
@@ -93,10 +96,12 @@ function Leaderboard._AddEntity(entity: Player | any)
     if Leaderboard.Loading[entity.UserId] then return end
     Leaderboard.Loading[entity.UserId] = true
 
+    local isPlayer = Players:GetPlayerFromCharacter(entity.Character) ~= nil
+
     local ui = Leaderboard.Templates.LeaderboardEntry:Clone()
     ui.Name = entity.UserId
 
-    local playerIcon = Players:GetUserThumbnailAsync(entity.UserId, Enum.ThumbnailType.AvatarBust, Enum.ThumbnailSize.Size60x60)
+    local playerIcon = if isPlayer then Players:GetUserThumbnailAsync(entity.UserId, Enum.ThumbnailType.AvatarBust, Enum.ThumbnailSize.Size60x60) else UserImages.GetImage(entity.UserId)
     ui.Container.PlayerIcon.Image = playerIcon
 
     local shortedName = entity.DisplayName:sub(1, 17)

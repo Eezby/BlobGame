@@ -58,4 +58,12 @@ function Bot:Destroy()
     self.Character:Destroy()
 end
 
+function Bot:IsA(className: string)
+    if className == "Bot" then
+        return true
+    end
+
+    return false
+end
+
 return Bot

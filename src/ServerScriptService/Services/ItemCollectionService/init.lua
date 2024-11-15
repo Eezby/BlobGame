@@ -17,13 +17,13 @@ local BotServiceTypes = require(Services:WaitForChild("BotService").Types)
 
 local SPAWN_AREAS = {
     Base = {
-        MAX_ITEMS = 1000,
+        MAX_ITEMS = 2000,
         MIN_VALUE = 1,
         MAX_VALUE = 10,
     },
 
     Vip = {
-        MAX_ITEMS = 200,
+        MAX_ITEMS = 300,
         MIN_VALUE = 10,
         MAX_VALUE = 25,
         CanCollectCallback = function(player: Player)
@@ -113,15 +113,17 @@ function ItemCollectionService.GetItemFromId(id: string)
     end
 end
 
-function ItemCollectionService.GetClosestItem(entity: Player | BotServiceTypes.Bot, position: Vector3)
+function ItemCollectionService.GetClosestItem(entity: Player | BotServiceTypes.Bot, position: Vector3, accuracy: number?)
     local closestItem = nil
     local closestDistance = math.huge
+    accuracy = accuracy or 1
 
     for spawnArea, data in ItemCollectionService.ActiveItems do
         if SPAWN_AREAS[spawnArea].CanCollectCallback and not SPAWN_AREAS[spawnArea].CanCollectCallback(entity) then continue end
 
-        for _, item in data.Items do
+        for i, item in data.Items do
             if item._collected then continue end
+            if i % accuracy ~= 0 then continue end
 
             local distance = (item.position - position).Magnitude
             if distance < closestDistance then
@@ -154,9 +156,9 @@ function ItemCollectionService._GetValidPosition(spawnArea: string)
     local spawnAreaInstance = workspace.ItemSpawnAreas[spawnArea]
     local size = spawnAreaInstance.Size
 
-    local randomX = ItemCollectionService.Random:NextNumber(-size.X / 2, size.X / 2)
+    local randomX = ItemCollectionService.Random:NextNumber(-size.X / 2 * 0.95, size.X / 2 * 0.95)
     local randomY = size.Y/2
-    local randomZ = ItemCollectionService.Random:NextNumber(-size.Z / 2, size.Z / 2)
+    local randomZ = ItemCollectionService.Random:NextNumber(-size.Z / 2 * 0.95, size.Z / 2 * 0.95)
 
     local randomPosition = spawnAreaInstance.Position + Vector3.new(randomX, randomY, randomZ)
 

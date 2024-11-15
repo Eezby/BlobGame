@@ -42,4 +42,14 @@ function AudioService.Music(sound: Instance)
     })
 end
 
+function AudioService.ToggleMusic(toggle: boolean)
+    for _,music in SoundService.Music:GetChildren() do
+        if toggle then
+            music:Resume()
+        else
+            music:Pause()
+        end
+    end
+end
+
 return AudioService
