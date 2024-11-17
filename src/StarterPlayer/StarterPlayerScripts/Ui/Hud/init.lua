@@ -30,7 +30,6 @@ Hud.AutoFarmServiceRemote = nil
 Hud.Ui = nil
 Hud.PlayerValueTween = nil
 Hud.CurrencyTween = nil
-Hud.PurchaseLock = false
 Hud.AutoFarmState = false
 
 local function toggleAutoFarm()
@@ -116,54 +115,30 @@ function Hud.FrameworkStart()
     end)
 
     smallValue.Activated:Connect(function()
-        if Hud.PurchaseLock then return end
-
-        Hud.PurchaseLock = true
         TransactionHandler.Purchase(LocalPlayer, LocalPlayer, "SmallValue")
-        Hud.PurchaseLock = false
     end)
 
     mediumValue.Activated:Connect(function()
-        if Hud.PurchaseLock then return end
-
-        Hud.PurchaseLock = true
         TransactionHandler.Purchase(LocalPlayer, LocalPlayer, "MediumValue")
-        Hud.PurchaseLock = false
     end)
 
     largeValue.Activated:Connect(function()
-        if Hud.PurchaseLock then return end
-
-        Hud.PurchaseLock = true
         TransactionHandler.Purchase(LocalPlayer, LocalPlayer, "LargeValue")
-        Hud.PurchaseLock = false
     end)
 
     autoFarm.Activated:Connect(toggleAutoFarm)
 
     doubleValue.Activated:Connect(function()
-        if Hud.PurchaseLock then return end
-
-        Hud.PurchaseLock = true
         TransactionHandler.Purchase(LocalPlayer, LocalPlayer, "DoubleValue")
-        Hud.PurchaseLock = false
     end)
 
     doubleSpeed.Activated:Connect(function()
-        if Hud.PurchaseLock then return end
-
-        Hud.PurchaseLock = true
         TransactionHandler.Purchase(LocalPlayer, LocalPlayer, "DoubleSpeed")
-        Hud.PurchaseLock = false
     end)
 
 
     killAll.Activated:Connect(function()
-        if Hud.PurchaseLock then return end
-
-        Hud.PurchaseLock = true
         TransactionHandler.Purchase(LocalPlayer, LocalPlayer, "KillAll")
-        Hud.PurchaseLock = false
     end)
 
     playerValue.Plus.Activated:Connect(ValueProducts.Toggle)

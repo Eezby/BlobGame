@@ -36,7 +36,8 @@ function PvPService.KillPlayer(entity: Player | BotServiceTypes.Bot, killer: Pla
     local playerValue = ValueCache.GetPlayerValue(entity, "Value") or 0
     local killerValue = ValueCache.GetPlayerValue(killer, "Value") or 0
 
-    local isPlayer = entity:IsA("Player")
+    local isEntityPlayer = entity:IsA("Player")
+    local isKillerPlayer = killer:IsA("Player")
 
     AudioService.Play(Sounds.Eat, SoundService.Sfx)
 
@@ -53,7 +54,7 @@ function PvPService.KillPlayer(entity: Player | BotServiceTypes.Bot, killer: Pla
     end
 
     -- Bot rage messages
-    if not isPlayer then
+    if isKillerPlayer and not isEntityPlayer then
         local rageChance = math.random(1,4)
         if rageChance <= 2 then
             task.delay(rageChance, function()

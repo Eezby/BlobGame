@@ -9,6 +9,7 @@ local Warp = require(Packages.Warp)
 
 local TransactionHandler = {}
 TransactionHandler.Remote = nil
+TransactionHandler.ClientLock = false
 
 function TransactionHandler.FrameworkInit()
     if RunService:IsClient() then
@@ -17,12 +18,20 @@ function TransactionHandler.FrameworkInit()
 end
 
 function TransactionHandler.Purchase(player: Player, recipient: Player, productName: string, purchaseData: table?)
+    if RunService:IsClient() then
+        if TransactionHandler.ClientLock then return end
+        TransactionHandler.ClientLock = true
+    end
+
     local productData = ProductData.GetByProductName(productName)
-    return TransactionHandler.Remote:Invoke(20 * 60, "Purchase", {
+    local wasPurchased = TransactionHandler.Remote:Invoke(20 * 60, "Purchase", {
         recipient = recipient,
         productId = productData.Id,
         purchaseData = purchaseData
     })
+
+    TransactionHandler.ClientLock = false
+    return wasPurchased
 end
 
 return TransactionHandler
