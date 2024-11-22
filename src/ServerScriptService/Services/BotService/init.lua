@@ -10,7 +10,7 @@ local ItemCollectionService = require(Services.ItemCollectionService)
 
 local Bot = require(script.Bot)
 
-local MAX_BOTS = 11
+local MAX_BOTS = 6
 
 local BotService = {}
 BotService.ActiveBots = {}

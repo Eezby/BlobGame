@@ -1,4 +1,5 @@
 local HttpService = game:GetService("HttpService")
+local MarketplaceService = game:GetService("MarketplaceService")
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -11,7 +12,11 @@ local Utility = ReplicatedStorage:WaitForChild("Utility")
 local ValueCache = require(Utility:WaitForChild("ValueCache"))
 local SharedFunctions = require(Utility:WaitForChild("SharedFunctions"))
 
+local Services = ServerScriptService:WaitForChild("Services")
+local GamePassService = require(Services.GamePassService)
+
 local Data = ReplicatedStorage:WaitForChild("Data")
+local ProductData = require(Data:WaitForChild("ProductData"))
 
 local ProfileService = require(script.ProfileService)
 local ProfileTemplate = require(script.ProfileTemplate)
@@ -97,6 +102,10 @@ function DataService.UpdateCurrency(player: Player, currencyType: CurrencyType, 
     local currency = profile.Data.Currencies[currencyType]
     if not currency then
         return false, "Currency not found"
+    end
+
+    if currencyType == "Diamonds" and GamePassService.DoesUserOwnGamePass(player, ProductData.Categories.GamePasses.DoubleCurrency.Id) then
+        amount *= 2
     end
 
     currency = currency + amount

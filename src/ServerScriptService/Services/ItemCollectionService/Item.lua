@@ -75,7 +75,7 @@ function Item:Collect(entity: Player | BotServiceTypes.Bot)
     if not character then return false, "No character" end
 
     local characterPosition = character:GetPivot().Position
-    local distanceFromItem = (characterPosition - self.position).Magnitude
+    local distanceFromItem = (characterPosition - self.instance.Position).Magnitude
 
     local _,size = character:GetBoundingBox()
     local radius = size.X / 2
