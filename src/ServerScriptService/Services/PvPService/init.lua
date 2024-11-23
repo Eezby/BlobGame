@@ -47,6 +47,8 @@ function PvPService.KillPlayer(entity: Player | BotServiceTypes.Bot, killer: Pla
     ValueCache.SetPlayerValue(killer, "Value", killerValue + playerValue, Players:GetPlayers())
     ValueCache.SetPlayerValue(entity, "Killer", killer)
 
+    DataService.UpdateCurrency(killer, "Diamonds", math.floor(playerValue/4))
+
     CharacterEvents.KillEntity(entity, killer)
 
     for _,messagePlayer in Players:GetPlayers() do

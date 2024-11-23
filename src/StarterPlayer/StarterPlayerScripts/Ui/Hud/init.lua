@@ -1,9 +1,11 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
 
 local RepModules = ReplicatedStorage:WaitForChild("Modules")
 local TransactionHandler = require(RepModules:WaitForChild("TransactionHandler"))
+local PlayerControl = require(RepModules:WaitForChild("PlayerControl"))
 
 local Packages = ReplicatedStorage:WaitForChild("Packages")
 
@@ -72,6 +74,19 @@ end
 
 function Hud.FrameworkInit()
     Hud.AutoFarmServiceRemote = Warp.Client("AutoFarmService")
+
+    UserInputService.InputBegan:Connect(function(input, gameProcessed)
+        if gameProcessed then return end
+
+        task.defer(function()
+            local moveVector = PlayerControl.GetMoveVector()
+            if moveVector.Magnitude > 0 then
+                if Hud.AutoFarmState then
+                    toggleAutoFarm()
+                end
+            end
+        end)
+    end)
 end
 
 function Hud.FrameworkStart()

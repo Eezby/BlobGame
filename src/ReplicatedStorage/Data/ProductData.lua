@@ -19,13 +19,18 @@ ProductData.Categories = {
     InGame = {
     },
     GamePasses = {
+        Magnet = {
+            Name = "Magnet",
+            Id = 945533473
+        },
+
         DoubleCurrency = {
             Name = "DoubleCurrency",
             Id = 945433616
         },
 
-        DoubleValue = {
-            Name = "DoubleValue",
+        DoubleGrowth = {
+            Name = "DoubleGrowth",
             Id = 945855342
         }
     },

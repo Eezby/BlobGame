@@ -5,9 +5,13 @@ local Magnet = require(script.Magnet)
 
 local GamePassService = {}
 GamePassService.Cache = {}
+GamePassService.PassModules = {}
 
 function GamePassService.FrameworkInit()
-    print'go'
+    for _,module in script:GetChildren() do
+        GamePassService.PassModules[module.Name] = require(module)
+    end
+
     Players.PlayerAdded:Connect(GamePassService._PlayerAdded)
 
     Players.PlayerRemoving:Connect(function(player)
@@ -42,8 +46,18 @@ function GamePassService.SetOwnedGamePass(player: Player, gamePassId: number, do
     GamePassService.Cache[player][gamePassId] = doesUserOwnGamePass
 end
 
+function GamePassService.Activate(player: Player, passName: string)
+    if GamePassService.PassModules[passName] then
+        GamePassService.PassModules[passName].Activate(player)
+    end
+end
+
 function GamePassService._PlayerAdded(player: Player)
-    Magnet.Activate(player)
+    for name,module in GamePassService.PassModules do
+        if GamePassService.DoesUserOwnGamePass(player, module.Id) then
+            GamePassService.Activate(player, name)
+        end
+    end
 end
 
 return GamePassService

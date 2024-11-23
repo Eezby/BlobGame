@@ -86,7 +86,7 @@ function ItemCollectionService.CollectItem(entity: Player | BotServiceTypes.Bot,
 
         local valueToAdd = if isPlayer then item.value else math.ceil(item.value / 1.5)
 
-        if isPlayer and GamePassService.DoesUserOwnGamePass(entity, ProductData.Categories.GamePasses.DoubleValue.Id) then
+        if isPlayer and GamePassService.DoesUserOwnGamePass(entity, ProductData.Categories.GamePasses.DoubleGrowth.Id) then
             valueToAdd *= 2
         end
 

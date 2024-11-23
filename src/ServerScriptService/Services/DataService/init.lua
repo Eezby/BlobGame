@@ -104,7 +104,7 @@ function DataService.UpdateCurrency(player: Player, currencyType: CurrencyType, 
         return false, "Currency not found"
     end
 
-    if currencyType == "Diamonds" and GamePassService.DoesUserOwnGamePass(player, ProductData.Categories.GamePasses.DoubleCurrency.Id) then
+    if currencyType == "Diamonds" and amount > 0 and GamePassService.DoesUserOwnGamePass(player, ProductData.Categories.GamePasses.DoubleCurrency.Id) then
         amount *= 2
     end
 

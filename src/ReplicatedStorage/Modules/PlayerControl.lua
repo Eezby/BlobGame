@@ -49,4 +49,9 @@ function PlayerControl.Enable(player: Player?)
     end
 end
 
+function PlayerControl.GetMoveVector()
+    if isServer then return end
+    return PlayerControl.LocalControls:GetMoveVector()
+end
+
 return PlayerControl

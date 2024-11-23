@@ -5,9 +5,13 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Utility = ReplicatedStorage:WaitForChild("Utility")
 local ValueCache = require(Utility:WaitForChild("ValueCache"))
 
+local Data = ReplicatedStorage:WaitForChild("Data")
+local ProductData = require(Data:WaitForChild("ProductData"))
+
 local Services = ServerScriptService:WaitForChild("Services")
 
 local Magnet = {}
+Magnet.Id = ProductData.Get("GamePasses", "Magnet").Id
 
 function Magnet.Activate(player: Player)
     local itemCollectionService = require(Services:WaitForChild("ItemCollectionService"))

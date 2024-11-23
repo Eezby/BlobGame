@@ -7,87 +7,87 @@ SkinData.Skins = {
 
     ["Wood"] = {
         Rarity = "Common",
-        Price = 100
+        Price = 10000
     },
 
     ["Pebble"] = {
         Rarity = "Common",
-        Price = 200
+        Price = 12500
     },
 
     ["Glass"] = {
-        Rarity = "Rare",
-        Price = 300
+        Rarity = "Common",
+        Price = 15000
     },
 
     ["Basketball"] = {
-        Rarity = "Epic",
-        Price = 400
+        Rarity = "Rare",
+        Price = 35000
     },
 
     ["Soccerball"] = {
-        Rarity = "Epic",
-        Price = 500
+        Rarity = "Rare",
+        Price = 35000
     },
 
     ["Meteor"] = {
         Rarity = "Legendary",
-        Price = 600
+        Price = 900000
     },
 
     ["Black Hole"] = {
         Rarity = "Legendary",
-        Price = 700
+        Price = 1150000
     },
 
     ["Bowling Ball"] = {
-        Rarity = "Legendary",
-        Price = 800
+        Rarity = "Rare",
+        Price = 35000
     },
 
     ["Earth"] = {
-        Rarity = "Legendary",
-        Price = 900
+        Rarity = "Epic",
+        Price = 9000
     },
 
     ["Fireball"] = {
-        Rarity = "Legendary",
-        Price = 1000
+        Rarity = "Epic",
+        Price = 150000
     },
 
     ["Eyeball"] = {
-        Rarity = "Legendary",
-        Price = 1100
+        Rarity = "Rare",
+        Price = 50000
     },
 
     ["Melon"] = {
-        Rarity = "Legendary",
-        Price = 1200
+        Rarity = "Epic",
+        Price = 90000
     },
 
     ["Beach Ball"] = {
-        Rarity = "Legendary",
-        Price = 1300
+        Rarity = "Rare",
+        Price = 35000
     },
 
     ["Happy Face"] = {
-        Rarity = "Legendary",
-        Price = 1400
+        Rarity = "Rare",
+        Price = 50000
     },
 
     ["Spike Ball"] = {
-        Rarity = "Legendary",
-        Price = 1500
+        Rarity = "Epic",
+        Price = 250000
     },
 
     ["Volleyball"] = {
-        Rarity = "Legendary",
-        Price = 1600
+        Rarity = "Rare",
+        Price = 35000
     },
 
     ["Sun"] = {
-        Rarity = "Legendary",
-        Price = 1700
+        Rarity = "Epic",
+        Price = 85000
     }
 }
 

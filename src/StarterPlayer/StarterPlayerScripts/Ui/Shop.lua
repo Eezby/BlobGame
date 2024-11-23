@@ -31,6 +31,11 @@ function Shop.FrameworkStart()
                     local smallValue = valuePacks:WaitForChild("SmallValue")
                     local mediumValue = valuePacks:WaitForChild("MediumValue")
                     local largeValue = valuePacks:WaitForChild("LargeValue")
+                local passPair1 = content:WaitForChild("PassPair1")
+                    local magnetPass = passPair1:WaitForChild("MagnetPass")
+                local passPair2 = content:WaitForChild("PassPair2")
+                    local currencyPass = passPair2:WaitForChild("CurrencyPass")
+                    local valuePass = passPair2:WaitForChild("ValuePass")
 
     close.Activated:Connect(Shop.Close)
 
@@ -40,6 +45,27 @@ function Shop.FrameworkStart()
         if wasPurchased then
             starterPack.PurchaseShade.Visible = true
             starterPackPurchase.Visible = false
+        end
+    end)
+
+    magnetPass.Activated:Connect(function()
+        local wasPurchased = TransactionHandler.Purchase(LocalPlayer, LocalPlayer, "Magnet")
+        if wasPurchased then
+            magnetPass.Visible = false
+        end
+    end)
+
+    currencyPass.Activated:Connect(function()
+        local wasPurchased = TransactionHandler.Purchase(LocalPlayer, LocalPlayer, "DoubleCurrency")
+        if wasPurchased then
+            currencyPass.Visible = false
+        end
+    end)
+
+    valuePass.Activated:Connect(function()
+        local wasPurchased = TransactionHandler.Purchase(LocalPlayer, LocalPlayer, "DoubleGrowth")
+        if wasPurchased then
+            valuePass.Visible = false
         end
     end)
 

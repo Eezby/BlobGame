@@ -33,6 +33,10 @@ function BotService.FrameworkStart()
                 BotService.CreateBot()
             end
         end
+
+        if #BotService.ActiveBots + #Players:GetPlayers() > maxPlayers then
+            BotService.RemoveBot(BotService.ActiveBots[1])
+        end
     end
 end
 

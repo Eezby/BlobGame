@@ -62,7 +62,7 @@ function TransactionService.PromptPurchase(player: Player, recipient: Player, pr
 
     if productType == "DevProducts" then
         MarketplaceService:PromptProductPurchase(player, productId, purchaseData)
-    elseif productType == "GamePass" then
+    elseif productType == "GamePasses" then
         MarketplaceService:PromptGamePassPurchase(player, productId)
     else
         return false, "Invalid product type: " .. productType
