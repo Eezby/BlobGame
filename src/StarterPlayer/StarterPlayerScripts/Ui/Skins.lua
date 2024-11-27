@@ -12,9 +12,6 @@ local Utility = ReplicatedStorage:WaitForChild("Utility")
 local SharedFunctions = require(Utility:WaitForChild("SharedFunctions"))
 local ValueCache = require(Utility:WaitForChild("ValueCache"))
 
-local RepModules = ReplicatedStorage:WaitForChild("Modules")
-local TransactionHandler = require(RepModules:WaitForChild("TransactionHandler"))
-
 local Packages = ReplicatedStorage:WaitForChild("Packages")
 local Warp = require(Packages:WaitForChild("Warp"))
 
@@ -100,6 +97,12 @@ function Skins.FrameworkStart()
             Skins.Equip(skin.Name)
         end)
     end
+
+    local buffer = Instance.new("Frame")
+    buffer.Transparency = 1
+    buffer.Size = UDim2.fromScale(1, 0.1)
+    buffer.LayoutOrder = 100000000000
+    buffer.Parent = content
 
     updateSkins()
 end

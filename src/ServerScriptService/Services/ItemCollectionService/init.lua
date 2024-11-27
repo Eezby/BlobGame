@@ -22,13 +22,13 @@ local SPAWN_AREAS = {
     Base = {
         MAX_ITEMS = 2000,
         MIN_VALUE = 1,
-        MAX_VALUE = 10,
+        MAX_VALUE = 4,
     },
 
     Vip = {
         MAX_ITEMS = 300,
-        MIN_VALUE = 10,
-        MAX_VALUE = 25,
+        MIN_VALUE = 8,
+        MAX_VALUE = 16,
         CanCollectCallback = function(player: Player)
             local vipStatus = ValueCache.GetPlayerValue(player, "VIPStatus")
             return vipStatus and vipStatus.Active == true
