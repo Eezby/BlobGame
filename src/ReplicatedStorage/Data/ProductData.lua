@@ -38,61 +38,61 @@ ProductData.Categories = {
         ValuePurchases = {
             SmallValue = {
                 Name = "SmallValue",
-                Id = 1936715406,
+                Id = 2665092486,
                 Value = 5000
             },
             MediumValue = {
                 Name = "MediumValue",
-                Id = 1936715460,
+                Id = 2665092620,
                 Value = 50000
             },
             LargeValue = {
                 Name = "LargeValue",
-                Id = 1936715518,
+                Id = 2665092779,
                 Value = 500000
 
             },
         },
         DoubleValue = {
             Name = "DoubleValue",
-            Id = 1936715296,
+            Id = 2665093188,
             Value = 2
 
         },
         DoubleSpeed = {
             Name = "DoubleSpeed",
-            Id = 1936715191,
+            Id = 2665093283,
             Value = 1
         },
 
         KillAll = {
             Name = "KillAll",
-            Id = 1936715252
+            Id = 2665093360
         },
 
         Revenge = {
             Name = "Revenge",
-            Id = 1944521101
+            Id = 2665093627
         },
 
         Revive1 = {
             Name = "Revive1",
-            Id = 1944521211
+            Id = 2665093829
         },
 
         Revive2 = {
             Name = "Revive2",
-            Id = 1944521289
+            Id = 2665093907
         },
 
         Revive3 = {
             Name = "Revive3",
-            Id = 1944521359
+            Id = 2665094430
         },
 
         StarterPack = {
             Name = "StarterPack",
-            Id = 2156000998,
+            Id = 2665094539,
             Values = {
                 Currency = 10000,
                 Value = 5000,
@@ -103,19 +103,19 @@ ProductData.Categories = {
         VIPZone = {
             Day1 = {
                 Name = "Day1",
-                Id = 2577965819,
+                Id = 2665092873,
                 Value = 86400
             },
 
             Month1 = {
                 Name = "Month1",
-                Id = 2577973398,
+                Id = 2665092962,
                 Value = 86400 * 30
             },
 
             Forever = {
                 Name = "Forever",
-                Id = 2577980778,
+                Id = 2665093083,
                 Value = 86400 * 365 * 100
             }
         },
