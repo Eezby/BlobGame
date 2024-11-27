@@ -101,7 +101,7 @@ function Skins.FrameworkStart()
     local buffer = Instance.new("Frame")
     buffer.Transparency = 1
     buffer.Size = UDim2.fromScale(1, 0.1)
-    buffer.LayoutOrder = 100000000000
+    buffer.LayoutOrder = 999990000
     buffer.Parent = content
 
     updateSkins()
